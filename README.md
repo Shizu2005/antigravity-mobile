@@ -17,7 +17,7 @@
 
 1. Lấy **Google Gemini API Key** miễn phí tại: https://aistudio.google.com/apikey
 2. Mở app **Antigravity Mobile** → bấm biểu tượng **Cài đặt (bánh răng)** ở góc trên phải.
-3. Dán **Gemini API Key**, chọn model (`gemini-2.5-flash` hoặc `gemini-2.5-pro`).
+3. Dán **Gemini API Key**, chọn model (`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon`, hoặc bấm **Tải model từ key** để tự lấy danh sách model đang mở cho key của bạn).
 4. *(Tùy chọn)* Nhập **GitHub Username** để đọc repo công khai, hoặc dán **GitHub Personal Access Token** (tạo tại https://github.com/settings/tokens) để đọc repo riêng tư và tạo Issue thật.
 5. Bấm **Lưu & Kết nối**.
 
