@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <title>Antigravity Mobile — UI/UX Pro Max</title>
+  <title>Antigravity Mobile — Live Gemini & GitHub PWA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -81,12 +81,10 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .wrap-anywhere { overflow-wrap: anywhere; }
 
-    /* Shared motion tokens (exit faster than enter, transform/opacity only) */
     .t-fast { transition: opacity 110ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
     .press-surface { transition: opacity 100ms ease, background-color 120ms ease, border-color 120ms ease; }
     .press-surface:active { opacity: 0.78; }
 
-    /* Semantic alpha mixes derived strictly from host theme variables */
     .bg-card-glass   { background-color: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .bg-primary-soft { background-color: color-mix(in srgb, var(--primary) 13%, transparent); }
     .bg-success-soft { background-color: color-mix(in srgb, var(--success) 13%, transparent); }
@@ -102,33 +100,18 @@
     .diff-del  { background-color: color-mix(in srgb, var(--error) 13%, transparent); }
     .diff-hunk { background-color: color-mix(in srgb, var(--primary) 9%, transparent); }
 
-    /* WCAG 2.2 visible focus ring (never obscured by sticky headers/footers) */
     :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     #main-content { scroll-padding-top: 16px; scroll-padding-bottom: 24px; }
-
-    /* Safe-area support for notched mobile devices */
     .safe-top { padding-top: env(safe-area-inset-top, 0px); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .animate-dot { animation: pulseDot 1.6s ease-in-out infinite; }
-
-    @keyframes sheetIn {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
+    @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .sheet-enter { animation: sheetIn 190ms cubic-bezier(0.2, 0.85, 0.25, 1); }
-
-    @keyframes viewFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes viewFade { from { opacity: 0; } to { opacity: 1; } }
     .view-enter { animation: viewFade 140ms ease-out; }
 
-    /* Respect prefers-reduced-motion (WCAG / Apple HIG / Material) */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -137,7 +120,6 @@
       }
     }
 
-    /* Responsive device shell on desktop, full 100dvh on mobile */
     .phone-frame {
       width: 100%;
       max-width: 416px;
@@ -166,23 +148,20 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-dvh flex flex-col items-center justify-center sm:p-4">
 
-  <!-- Skip link for keyboard accessibility -->
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[var(--primary)] focus:text-[var(--primary-foreground)] text-xs font-semibold">
     Skip to main content
   </a>
-
-  <!-- Contextual screen-reader live region (non-intrusive) -->
   <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Desktop Prototype Toolbar -->
+  <!-- Desktop Toolbar -->
   <div id="desktop-toolbar" class="hidden sm:flex items-center justify-between w-full max-w-[416px] mb-2.5 px-1 t-fast">
     <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-      <span class="inline-flex h-2 w-2 rounded-full bg-[var(--success)]" aria-hidden="true"></span>
+      <span id="desktop-mode-dot" class="inline-flex h-2 w-2 rounded-full bg-[var(--warning)]" aria-hidden="true"></span>
       <span class="font-semibold text-[var(--foreground)]">Antigravity Mobile</span>
-      <span>· UI/UX Pro Max</span>
+      <span id="desktop-mode-label">· Demo Mode</span>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="openCommandPalette()" aria-label="Open Quick Actions (Command K)" class="h-8 px-2.5 rounded-lg text-xs font-mono bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] t-fast">⌘K</button>
+      <button onclick="openSettingsSheet()" class="h-8 px-2.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] t-fast">API Keys</button>
       <div class="flex items-center gap-0.5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5 text-xs" role="group" aria-label="Viewport mode">
         <button id="mode-phone" aria-pressed="true" onclick="setViewportMode('phone')" class="px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] t-fast">Phone</button>
         <button id="mode-full" aria-pressed="false" onclick="setViewportMode('full')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] t-fast">Expand</button>
@@ -193,46 +172,34 @@
   <!-- Main Mobile Shell -->
   <div id="app-shell" class="phone-frame bg-[var(--background)] border border-[var(--border)] flex flex-col overflow-hidden relative t-fast">
 
-    <!-- Status Bar (Desktop Phone Frame only) -->
-    <div id="status-bar" class="hidden sm:flex items-center justify-between px-6 pt-3 pb-1.5 text-xs font-medium text-[var(--muted-foreground)] bg-[var(--card)] shrink-0 select-none" aria-hidden="true">
-      <span class="tabular-nums font-semibold text-[var(--foreground)]">9:41</span>
-      <div class="w-24 h-5 rounded-full bg-[var(--background)] border border-[var(--border)] flex items-center justify-end pr-2">
-        <span class="w-2 h-2 rounded-full bg-[var(--success)] opacity-80"></span>
-      </div>
-      <div class="flex items-center gap-1.5 tabular-nums">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
-        <span>96%</span>
-      </div>
-    </div>
-
-    <!-- Frosted Top App Bar (44px+ touch targets, 8px+ spacing) -->
+    <!-- Frosted Top App Bar -->
     <header class="safe-top bg-card-glass border-b border-[var(--border)] px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-10">
-      <button onclick="openWorkspaceSheet()" aria-label="Switch workspace and GitHub repository" aria-haspopup="dialog" class="press-surface flex items-center gap-2.5 min-w-0 min-h-[44px] text-left rounded-xl px-2 py-1 -ml-1 hover:bg-[var(--secondary)]">
+      <button onclick="openWorkspaceSheet()" aria-label="Switch GitHub repository" aria-haspopup="dialog" class="press-surface flex items-center gap-2.5 min-w-0 min-h-[44px] text-left rounded-xl px-2 py-1 -ml-1 hover:bg-[var(--secondary)]">
         <div class="w-9 h-9 rounded-xl bg-primary-soft border border-primary-soft flex items-center justify-center text-[var(--primary)] shrink-0" aria-hidden="true">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 19h20L12 2z"/><path d="M12 9v5"/></svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1">
-            <span id="header-repo" class="text-sm font-semibold tracking-tight truncate text-[var(--foreground)]">acme/checkout-api</span>
+            <span id="header-repo" class="text-sm font-semibold tracking-tight truncate text-[var(--foreground)]">Shizu2005/antigravity-mobile</span>
             <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] truncate">
-            <span id="header-vm-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--success)] shrink-0" aria-hidden="true"></span>
-            <span id="header-branch" class="font-mono truncate">feat/stripe-webhooks</span>
+            <span id="header-live-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--warning)] shrink-0" aria-hidden="true"></span>
+            <span id="header-sub" class="font-mono truncate">Demo · Tap Settings for Gemini</span>
           </div>
         </div>
       </button>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="header-approval-pill" onclick="switchTab('approvals')" aria-label="2 pending command approvals" class="press-surface inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-xs font-semibold bg-warning-soft text-[var(--warning)] border border-warning-soft">
-          <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-          <span id="header-approval-count" class="tabular-nums">2</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="header-approval-pill" onclick="switchTab('approvals')" aria-label="Pending approvals" class="hidden press-surface inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-xs font-semibold bg-warning-soft text-[var(--warning)] border border-warning-soft">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span id="header-approval-count" class="tabular-nums">0</span>
         </button>
-        <button onclick="openCommandPalette()" aria-label="Open Quick Actions" aria-haspopup="dialog" class="press-surface min-w-[44px] min-h-[44px] rounded-xl bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:border-[var(--primary)]">
+        <button onclick="openSettingsSheet()" aria-label="API Settings (Gemini and GitHub)" aria-haspopup="dialog" class="press-surface min-w-[44px] min-h-[44px] rounded-xl bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:border-[var(--primary)]">
+          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button onclick="openCommandPalette()" aria-label="Quick Actions" aria-haspopup="dialog" class="press-surface min-w-[44px] min-h-[44px] rounded-xl bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:border-[var(--primary)]">
           <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-        <button onclick="openGuideSheet()" aria-label="Open UI usage guide" aria-haspopup="dialog" class="press-surface min-w-[44px] min-h-[44px] rounded-xl bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:border-[var(--primary)]">
-          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
         </button>
       </div>
     </header>
@@ -240,25 +207,25 @@
     <!-- Main Scrollable Viewport -->
     <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto bg-[var(--background)] relative focus:outline-none"></main>
 
-    <!-- Chat Composer (16px input to prevent iOS auto-zoom, IME-safe Enter handling) -->
+    <!-- Chat Composer -->
     <div id="chat-composer" class="bg-card-glass border-t border-[var(--border)] px-3 pt-2.5 pb-2.5 shrink-0 z-10">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5" role="group" aria-label="Quick prompts">
-        <button onclick="sendQuickPrompt('Run webhook unit tests')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Run tests</button>
-        <button onclick="sendQuickPrompt('Review my current diff for edge cases')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Review diff</button>
-        <button onclick="sendQuickPrompt('/plan Add Redis idempotency cache')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">/plan Cache</button>
-        <button onclick="sendQuickPrompt('Open a draft PR on GitHub')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Draft PR</button>
+        <button onclick="sendQuickPrompt('Review commit diff hiện tại và chỉ ra các lỗi tiềm ẩn hoặc cách tối ưu')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Review diff</button>
+        <button onclick="sendQuickPrompt('Giải thích kiến trúc và mục đích của repo đang chọn')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Giải thích repo</button>
+        <button onclick="sendQuickPrompt('Đề xuất unit test cho những thay đổi gần nhất')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Viết unit test</button>
+        <button onclick="sendQuickPrompt('Tạo một GitHub Issue tóm tắt các việc cần cải thiện tiếp theo')" class="press-surface shrink-0 min-h-[36px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">Tạo Issue</button>
       </div>
       <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
-        <label for="chat-input" class="sr-only">Message Antigravity</label>
-        <textarea id="chat-input" rows="1" placeholder="Ask Antigravity to code, debug, or ship…" onkeydown="handleComposerKeydown(event)" class="flex-1 resize-none bg-[var(--background)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5 text-base leading-snug text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] min-h-[44px] max-h-28"></textarea>
-        <button id="chat-action-btn" type="submit" aria-label="Send message" class="press-surface min-h-[44px] min-w-[44px] rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+        <label for="chat-input" class="sr-only">Nhắn cho Antigravity</label>
+        <textarea id="chat-input" rows="1" placeholder="Hỏi Gemini về code, bug, kiến trúc…" onkeydown="handleComposerKeydown(event)" class="flex-1 resize-none bg-[var(--background)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5 text-base leading-snug text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] min-h-[44px] max-h-28"></textarea>
+        <button id="chat-action-btn" type="submit" aria-label="Gửi tin nhắn" class="press-surface min-h-[44px] min-w-[44px] rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
           <svg id="icon-send" class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
           <svg id="icon-stop" class="w-4 h-4 hidden" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
         </button>
       </form>
     </div>
 
-    <!-- Bottom Tab Navigation (4 items <= 5 max, 48px touch targets, consistent 2px SVG stroke) -->
+    <!-- Bottom Tab Navigation -->
     <nav role="tablist" aria-label="Primary navigation" class="safe-bottom bg-card-glass border-t border-[var(--border)] grid grid-cols-4 gap-1 px-2 py-1.5 shrink-0 z-10">
       <button role="tab" id="tab-chat" aria-selected="true" onclick="switchTab('chat')" class="press-surface flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium text-[var(--primary)]">
         <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -267,327 +234,126 @@
       <button role="tab" id="tab-agents" aria-selected="false" onclick="switchTab('agents')" class="press-surface flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium text-[var(--muted-foreground)]">
         <div class="relative">
           <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/><path d="m9 10 2 2 4-4"/></svg>
-          <span id="badge-agents" aria-hidden="true" class="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-[18px] text-center tabular-nums font-semibold">2</span>
+          <span id="badge-agents" aria-hidden="true" class="hidden absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-[18px] text-center tabular-nums font-semibold">0</span>
         </div>
         <span>Agents</span>
       </button>
       <button role="tab" id="tab-diff" aria-selected="false" onclick="switchTab('diff')" class="press-surface flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium text-[var(--muted-foreground)]">
         <div class="relative">
           <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
-          <span id="badge-diff" aria-hidden="true" class="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] text-xs leading-[18px] text-center tabular-nums font-semibold">2</span>
+          <span id="badge-diff" aria-hidden="true" class="hidden absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] text-xs leading-[18px] text-center tabular-nums font-semibold">0</span>
         </div>
         <span>Diff</span>
       </button>
       <button role="tab" id="tab-approvals" aria-selected="false" onclick="switchTab('approvals')" class="press-surface flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium text-[var(--muted-foreground)]">
         <div class="relative">
           <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-          <span id="badge-approvals" aria-hidden="true" class="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--warning)] text-[var(--background)] text-xs leading-[18px] text-center tabular-nums font-semibold">2</span>
+          <span id="badge-approvals" aria-hidden="true" class="hidden absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--warning)] text-[var(--background)] text-xs leading-[18px] text-center tabular-nums font-semibold">0</span>
         </div>
-        <span>Approvals</span>
+        <span>Actions</span>
       </button>
     </nav>
 
-    <!-- Focus-Trapped Bottom Sheet Modal (high-contrast scrim) -->
+    <!-- Focus-Trapped Bottom Sheet Modal -->
     <div id="sheet-backdrop" onclick="closeSheet()" class="hidden absolute inset-0 bg-black/60 z-30 flex items-end justify-center">
-      <div id="sheet-panel" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="sheet-enter safe-bottom w-full bg-[var(--card)] border-t border-[var(--border)] rounded-t-3xl max-h-[86%] flex flex-col overflow-hidden"></div>
+      <div id="sheet-panel" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="sheet-enter safe-bottom w-full bg-[var(--card)] border-t border-[var(--border)] rounded-t-3xl max-h-[88%] flex flex-col overflow-hidden"></div>
     </div>
 
-    <!-- Non-blocking Toast with optional Undo action -->
+    <!-- Floating Toast -->
     <div id="toast" role="status" aria-live="polite" class="hidden absolute bottom-20 left-3 right-3 z-40 bg-[var(--foreground)] text-[var(--background)] text-xs font-medium px-4 py-3 rounded-2xl flex items-center justify-between gap-3 shadow-xl">
       <span id="toast-msg" class="min-w-0 wrap-anywhere"></span>
       <div class="flex items-center gap-3 shrink-0">
         <button id="toast-undo" onclick="triggerToastUndo()" class="hidden underline font-semibold min-h-[32px] px-1">Undo</button>
-        <button onclick="hideToast()" aria-label="Dismiss notification" class="opacity-80 hover:opacity-100 font-semibold min-h-[32px] px-1">OK</button>
+        <button onclick="hideToast()" aria-label="Dismiss" class="opacity-80 hover:opacity-100 font-semibold min-h-[32px] px-1">OK</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // CONSISTENT 2px SVG ICON LIBRARY (zero emoji / Unicode structural icons)
+    // ICONS (Consistent 2px stroke outline SVGs)
     // =========================================================================
     const ICONS = {
       check: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
       close: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
       arrowRight: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
       plus: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
-      chevronDown: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
-      chevronUp: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`,
+      refresh: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
       shieldAlert: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`,
       shieldCheck: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>`,
-      terminal: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>`
+      sparkle: `<svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2L12 3z"/></svg>`
     };
 
     // =========================================================================
-    // APP STATE (including per-tab scroll preservation & dialog focus restore)
+    // PERSISTED SETTINGS & APP STATE
     // =========================================================================
+    const STORAGE = {
+      GEMINI_KEY: 'ag_gemini_api_key',
+      GEMINI_MODEL: 'ag_gemini_model',
+      GH_TOKEN: 'ag_github_token',
+      GH_USER: 'ag_github_user',
+      THEME: 'ag-theme'
+    };
+
     const state = {
       activeTab: 'chat',
       tabScroll: { chat: null, agents: 0, diff: 0, approvals: 0 },
       viewportMode: 'phone',
-      activeWorkspaceId: 'ws-checkout',
-      agentFilter: 'all',
-      approvalView: 'pending',
+      geminiKey: localStorage.getItem(STORAGE.GEMINI_KEY) || '',
+      geminiModel: localStorage.getItem(STORAGE.GEMINI_MODEL) || 'gemini-2.5-flash',
+      githubToken: localStorage.getItem(STORAGE.GH_TOKEN) || '',
+      githubUser: localStorage.getItem(STORAGE.GH_USER) || 'Shizu2005',
+      repos: [
+        { full_name: 'Shizu2005/antigravity-mobile', default_branch: 'main', private: false, description: 'Antigravity Mobile PWA', updated_at: new Date().toISOString() }
+      ],
+      activeRepo: 'Shizu2005/antigravity-mobile',
+      activeBranch: 'main',
+      loadingRepos: false,
+      loadingDiff: false,
+      commitMeta: null,
+      diffs: [],
       selectedDiffIndex: 0,
       diffChangesOnly: false,
-      expandedTools: { m2: true },
+      agentFilter: 'all',
+      approvalView: 'pending',
       isStreaming: false,
-      streamingTimer: null,
+      abortController: null,
       lastFocusedBeforeSheet: null,
       undoHandler: null,
-      workspaces: [
-        {
-          id: 'ws-checkout',
-          repo: 'acme/checkout-api',
-          branch: 'feat/stripe-webhooks',
-          pr: '#418',
-          vm: 'Ubuntu 24.04 · 4 vCPU',
-          status: 'Connected',
-          uncommitted: 3,
-          lastSync: '2m ago'
-        },
-        {
-          id: 'ws-design',
-          repo: 'acme/design-system',
-          branch: 'fix/focus-ring-tokens',
-          pr: '#192',
-          vm: 'Ubuntu 24.04 · 2 vCPU',
-          status: 'Idle',
-          uncommitted: 1,
-          lastSync: '18m ago'
-        },
-        {
-          id: 'ws-ios',
-          repo: 'acme/ios-shell',
-          branch: 'main',
-          pr: null,
-          vm: 'Hibernated',
-          status: 'Synced',
-          uncommitted: 0,
-          lastSync: '1h ago'
-        }
-      ],
-      messages: [
-        {
-          id: 'm1',
-          role: 'user',
-          time: '09:34',
-          text: 'Harden the Stripe webhook handler against replay attacks and add timing-safe signature verification.'
-        },
-        {
-          id: 'm2',
-          role: 'agent',
-          time: '09:35',
-          text: 'Audited `src/webhooks/stripe.ts` and fixed two gaps: raw payload bytes are now verified before JSON parsing, and signatures older than 300s are rejected.',
-          diffRef: 0,
-          tools: [
-            { name: 'view_file', summary: 'src/webhooks/stripe.ts (L1–L142)', status: 'done', duration: '0.3s' },
-            { name: 'replace_file_content', summary: 'Added timingSafeEqual + 300s window in verify.ts', status: 'done', duration: '0.8s' },
-            { name: 'replace_file_content', summary: 'Wired rawBodyMiddleware + replay cache in stripe.ts', status: 'done', duration: '0.6s' }
-          ]
-        },
-        {
-          id: 'm3',
-          role: 'agent',
-          time: '09:38',
-          text: 'All 3 files are updated (+64 / -19). Approve the test run below to verify against the local Stripe mock.',
-          approvalRef: 'apr-1'
-        }
-      ],
-      agents: [
-        {
-          id: 'ag-1',
-          name: 'Webhook Replay Hardening',
-          role: 'Primary Agent',
-          repo: 'acme/checkout-api',
-          status: 'waiting',
-          progress: 78,
-          elapsedSec: 252,
-          currentAction: 'Waiting approval: npm test -- tests/webhooks.test.ts',
-          logs: [
-            '[09:34:18] Loaded workspace acme/checkout-api (feat/stripe-webhooks)',
-            '[09:34:22] view_file src/webhooks/stripe.ts (142 lines)',
-            '[09:35:04] Added timingSafeEqual helper in src/webhooks/verify.ts',
-            '[09:36:11] Added 300s timestamp tolerance & replay cache',
-            '[09:37:45] Added 2 unit tests in tests/webhooks.test.ts',
-            '[09:38:02] PAUSED: Waiting for user approval on shell command'
-          ]
-        },
-        {
-          id: 'ag-2',
-          name: 'Security & OWASP Audit',
-          role: 'Subagent · research',
-          repo: 'acme/checkout-api',
-          status: 'running',
-          progress: 64,
-          elapsedSec: 108,
-          currentAction: 'Checking X-Forwarded-For trust proxy in middleware/auth.ts…',
-          logs: [
-            '[09:39:10] Spawned read-only security subagent',
-            '[09:39:14] Audited 14 route handlers for missing auth middleware',
-            '[09:40:02] Verified Stripe-Signature header parsing (0 issues)',
-            '[09:40:44] Inspecting trust proxy config in middleware/auth.ts…'
-          ]
-        },
-        {
-          id: 'ag-3',
-          name: 'PR #418 CI Failure Triage',
-          role: 'Background Task',
-          repo: 'acme/checkout-api',
-          status: 'done',
-          progress: 100,
-          elapsedSec: 125,
-          currentAction: 'Completed · Isolated flaky Redis timeout in test/cart.spec.ts',
-          logs: [
-            '[09:20:01] Fetched GitHub Actions logs for run #882910',
-            '[09:21:12] Isolated failure to test/cart.spec.ts:88 timeout',
-            '[09:22:06] Posted triage summary to PR #418'
-          ]
-        }
-      ],
-      diffs: [
-        {
-          path: 'src/webhooks/verify.ts',
-          status: 'modified',
-          reviewed: false,
-          added: 28,
-          removed: 7,
-          comments: [],
-          hunks: [
-            {
-              header: '@@ -12,11 +12,32 @@ export function verifyStripeSignature(',
-              lines: [
-                { type: 'ctx', old: 12, cur: 12, text: 'export function verifyStripeSignature(rawBody: Buffer, header: string, secret: string) {' },
-                { type: 'del', old: 13, cur: null, text: '  const [tPart, v1Part] = header.split(",");' },
-                { type: 'del', old: 14, cur: null, text: '  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");' },
-                { type: 'del', old: 15, cur: null, text: '  return v1Part.split("=")[1] === expected;' },
-                { type: 'add', old: null, cur: 13, text: '  const parsed = parseSigHeader(header);' },
-                { type: 'add', old: null, cur: 14, text: '  if (!parsed) throw new WebhookError("MALFORMED_SIGNATURE");' },
-                { type: 'add', old: null, cur: 15, text: '' },
-                { type: 'add', old: null, cur: 16, text: '  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - parsed.timestamp);' },
-                { type: 'add', old: null, cur: 17, text: '  if (ageSec > MAX_TOLERANCE_SEC) {' },
-                { type: 'add', old: null, cur: 18, text: '    throw new WebhookError("TIMESTAMP_OUT_OF_RANGE");' },
-                { type: 'add', old: null, cur: 19, text: '  }' },
-                { type: 'add', old: null, cur: 20, text: '' },
-                { type: 'add', old: null, cur: 21, text: '  const payload = `${parsed.timestamp}.${rawBody.toString("utf8")}`;' },
-                { type: 'add', old: null, cur: 22, text: '  const expected = createHmac("sha256", secret).update(payload).digest();' },
-                { type: 'add', old: null, cur: 23, text: '  const actual = Buffer.from(parsed.v1, "hex");' },
-                { type: 'add', old: null, cur: 24, text: '  return actual.length === expected.length && timingSafeEqual(actual, expected);' },
-                { type: 'ctx', old: 16, cur: 25, text: '}' }
-              ]
-            }
-          ]
-        },
-        {
-          path: 'src/webhooks/stripe.ts',
-          status: 'modified',
-          reviewed: true,
-          added: 18,
-          removed: 9,
-          comments: [],
-          hunks: [
-            {
-              header: '@@ -41,14 +41,23 @@ router.post("/stripe", async (req, res) => {',
-              lines: [
-                { type: 'ctx', old: 41, cur: 41, text: 'router.post("/stripe", rawBodyMiddleware, async (req, res) => {' },
-                { type: 'del', old: 42, cur: null, text: '  const event = req.body;' },
-                { type: 'del', old: 43, cur: null, text: '  if (!verifyStripeSignature(JSON.stringify(event), req.headers["stripe-signature"])) {' },
-                { type: 'add', old: null, cur: 42, text: '  const sig = req.header("stripe-signature") ?? "";' },
-                { type: 'add', old: null, cur: 43, text: '  if (!verifyStripeSignature(req.rawBody, sig, env.STRIPE_WEBHOOK_SECRET)) {' },
-                { type: 'ctx', old: 44, cur: 44, text: '    return res.status(400).json({ error: "Invalid signature" });' },
-                { type: 'ctx', old: 45, cur: 45, text: '  }' },
-                { type: 'add', old: null, cur: 46, text: '  const event = JSON.parse(req.rawBody.toString("utf8"));' },
-                { type: 'add', old: null, cur: 47, text: '  const seen = await replayCache.markIfNew(event.id, 600);' },
-                { type: 'add', old: null, cur: 48, text: '  if (!seen) return res.status(200).json({ deduplicated: true });' },
-                { type: 'ctx', old: 46, cur: 49, text: '  await dispatchWebhookEvent(event);' }
-              ]
-            }
-          ]
-        },
-        {
-          path: 'tests/webhooks.test.ts',
-          status: 'added',
-          reviewed: false,
-          added: 18,
-          removed: 3,
-          comments: [],
-          hunks: [
-            {
-              header: '@@ -1,5 +1,20 @@ describe("Stripe Webhook Verification", () => {',
-              lines: [
-                { type: 'ctx', old: 1, cur: 1, text: 'describe("Stripe Webhook Verification", () => {' },
-                { type: 'add', old: null, cur: 2, text: '  it("rejects replayed timestamps older than 300s", () => {' },
-                { type: 'add', old: null, cur: 3, text: '    const stale = Math.floor(Date.now() / 1000) - 420;' },
-                { type: 'add', old: null, cur: 4, text: '    expect(() => verifyStripeSignature(buf, sign(buf, stale), SECRET))' },
-                { type: 'add', old: null, cur: 5, text: '      .toThrow("TIMESTAMP_OUT_OF_RANGE");' },
-                { type: 'add', old: null, cur: 6, text: '  });' },
-                { type: 'add', old: null, cur: 7, text: '  it("uses constant-time comparison for v1 digest", () => {' },
-                { type: 'add', old: null, cur: 8, text: '    expect(verifyStripeSignature(buf, sign(buf, now), SECRET)).toBe(true);' },
-                { type: 'add', old: null, cur: 9, text: '  });' },
-                { type: 'ctx', old: 2, cur: 10, text: '});' }
-              ]
-            }
-          ]
-        }
-      ],
-      approvals: [
-        {
-          id: 'apr-1',
-          command: 'npm test -- tests/webhooks.test.ts',
-          cwd: '/home/antigravity/acme/checkout-api',
-          agent: 'Webhook Replay Hardening',
-          risk: 'Safe · Local Test',
-          riskLevel: 'safe',
-          reason: 'Verify timing-safe signature check and 300s replay tolerance tests pass.',
-          status: 'pending',
-          time: '09:38',
-          denyReason: '',
-          output: []
-        },
-        {
-          id: 'apr-2',
-          command: 'git push -u origin feat/stripe-webhooks',
-          cwd: '/home/antigravity/acme/checkout-api',
-          agent: 'Webhook Replay Hardening',
-          risk: 'Network · Remote Push',
-          riskLevel: 'warning',
-          reason: 'Push 2 commits to remote branch so GitHub Actions CI runs on PR #418.',
-          status: 'pending',
-          time: '09:39',
-          denyReason: '',
-          output: []
-        },
-        {
-          id: 'apr-0',
-          command: 'npx tsc --noEmit',
-          cwd: '/home/antigravity/acme/checkout-api',
-          agent: 'Webhook Replay Hardening',
-          risk: 'Safe · Type Check',
-          riskLevel: 'safe',
-          reason: 'Confirm zero TypeScript compilation errors after editing verify.ts.',
-          status: 'approved',
-          time: '09:36',
-          denyReason: '',
-          output: ['> tsc --noEmit', 'Done in 1.42s — 0 errors found.']
-        }
-      ]
+      messages: [],
+      agents: [],
+      approvals: []
     };
 
+    // Seed welcome message
+    function initWelcome() {
+      const hasKey = !!state.geminiKey;
+      state.messages = [
+        {
+          id: 'welcome',
+          role: 'agent',
+          time: nowTime(),
+          text: hasKey
+            ? `Đã kết nối **Google Gemini** (\`${state.geminiModel}\`) và repo \`${state.activeRepo}\`. Bạn có thể hỏi trực tiếp về code, nhờ review diff mới nhất, hoặc tạo background agent phân tích song song!`
+            : `Chào bạn! Hiện app đang chạy ở **Chế độ Demo** (và đã đọc được repo công khai \`${state.activeRepo}\` từ GitHub).\n\nBấm nút **Cài đặt (bánh răng)** góc trên phải để nhập **Google Gemini API Key** (miễn phí tại AI Studio) để chat với AI thật của Google ngay trên iPhone!`
+        }
+      ];
+    }
+
     // =========================================================================
-    // HELPERS
+    // UTILITIES & SAFE MARKDOWN RENDERER
     // =========================================================================
     function esc(str) {
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function announce(phrase) {
-      const el = document.getElementById('sr-announcer');
-      el.textContent = '';
-      requestAnimationFrame(() => { el.textContent = phrase; });
+    function nowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
     function formatDuration(sec) {
@@ -596,20 +362,32 @@
       return `${m}m ${String(s).padStart(2, '0')}s`;
     }
 
-    function formatInlineCode(text) {
-      return esc(text).replace(/`([^`]+)`/g, '<code class="font-mono text-xs bg-[var(--secondary)] text-[var(--code-foreground)] px-1.5 py-0.5 rounded wrap-anywhere">$1</code>');
+    function renderMarkdown(raw) {
+      if (!raw) return '';
+      // Split fenced code blocks first so we don't mangle code
+      const parts = String(raw).split(/```(\w*)\n([\s\S]*?)```/g);
+      let out = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 3 === 0) {
+          let seg = esc(parts[i]);
+          seg = seg.replace(/`([^`\n]+)`/g, '<code class="font-mono text-xs bg-[var(--secondary)] text-[var(--code-foreground)] px-1.5 py-0.5 rounded wrap-anywhere">$1</code>');
+          seg = seg.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[var(--foreground)]">$1</strong>');
+          seg = seg.replace(/\n/g, '<br>');
+          out += seg;
+        } else if (i % 3 === 1) {
+          const lang = esc(parts[i] || 'code');
+          const code = esc(parts[i + 1] || '');
+          out += `<div class="my-2 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]"><div class="px-3 py-1 text-xs font-mono text-[var(--muted-foreground)] border-b border-[var(--card-border)] flex justify-between"><span>${lang}</span></div><pre class="p-3 overflow-x-auto font-mono text-xs leading-5 text-[var(--code-foreground)]">${code}</pre></div>`;
+          i += 1;
+        }
+      }
+      return out;
     }
 
-    function getActiveWorkspace() {
-      return state.workspaces.find(w => w.id === state.activeWorkspaceId) || state.workspaces[0];
-    }
-
-    function pendingApprovalsCount() {
-      return state.approvals.filter(a => a.status === 'pending').length;
-    }
-
-    function activeAgentsCount() {
-      return state.agents.filter(a => a.status === 'running' || a.status === 'waiting').length;
+    function announce(phrase) {
+      const el = document.getElementById('sr-announcer');
+      el.textContent = '';
+      requestAnimationFrame(() => { el.textContent = phrase; });
     }
 
     let toastTimer = null;
@@ -633,96 +411,298 @@
       state.undoHandler = null;
     }
 
-    // Live timer for running agents (updates only timer text to avoid layout thrashing)
+    // Live timer tick for running agents
     setInterval(() => {
       state.agents.forEach(a => {
         if (a.status === 'running') {
           a.elapsedSec += 1;
-          if (a.progress < 96 && a.elapsedSec % 4 === 0) a.progress += 1;
           const timerEl = document.getElementById(`timer-${a.id}`);
-          const progEl = document.getElementById(`prog-${a.id}`);
-          const barEl = document.getElementById(`bar-${a.id}`);
           if (timerEl) timerEl.textContent = formatDuration(a.elapsedSec);
-          if (progEl) progEl.textContent = `${a.progress}%`;
-          if (barEl) barEl.style.width = `${a.progress}%`;
         }
       });
     }, 1000);
 
     // =========================================================================
-    // NAVIGATION & CHROME
+    // GITHUB REST API INTEGRATION (REAL REPOS, REAL COMMIT DIFFS, REAL ISSUES)
+    // =========================================================================
+    function ghHeaders() {
+      const h = { 'Accept': 'application/vnd.github+json' };
+      if (state.githubToken) h['Authorization'] = `Bearer ${state.githubToken}`;
+      return h;
+    }
+
+    async function fetchGitHubRepos(silent = false) {
+      state.loadingRepos = true;
+      try {
+        const url = state.githubToken
+          ? 'https://api.github.com/user/repos?sort=updated&per_page=15'
+          : `https://api.github.com/users/${encodeURIComponent(state.githubUser)}/repos?sort=updated&per_page=15`;
+        const res = await fetch(url, { headers: ghHeaders() });
+        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          state.repos = data.map(r => ({
+            full_name: r.full_name,
+            default_branch: r.default_branch || 'main',
+            private: !!r.private,
+            description: r.description || '',
+            updated_at: r.updated_at
+          }));
+          if (!state.repos.some(r => r.full_name === state.activeRepo)) {
+            state.activeRepo = state.repos[0].full_name;
+            state.activeBranch = state.repos[0].default_branch;
+          }
+          if (!silent) showToast(`Đã tải ${state.repos.length} repo từ GitHub`);
+        }
+      } catch (err) {
+        if (!silent) showToast(`Không tải được GitHub repos: ${err.message}`);
+      } finally {
+        state.loadingRepos = false;
+        updateChrome();
+      }
+    }
+
+    function parseUnifiedPatch(patch) {
+      if (!patch) return [];
+      const lines = patch.split('\n');
+      const hunks = [];
+      let curHunk = null;
+      let oldLine = 0;
+      let newLine = 0;
+
+      for (const raw of lines) {
+        const m = raw.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+        if (m) {
+          oldLine = parseInt(m[1], 10);
+          newLine = parseInt(m[2], 10);
+          curHunk = { header: raw, lines: [] };
+          hunks.push(curHunk);
+          continue;
+        }
+        if (!curHunk) {
+          curHunk = { header: '@@ patch @@', lines: [] };
+          hunks.push(curHunk);
+        }
+        if (raw.startsWith('+')) {
+          curHunk.lines.push({ type: 'add', old: null, cur: newLine++, text: raw.slice(1) });
+        } else if (raw.startsWith('-')) {
+          curHunk.lines.push({ type: 'del', old: oldLine++, cur: null, text: raw.slice(1) });
+        } else {
+          curHunk.lines.push({ type: 'ctx', old: oldLine++, cur: newLine++, text: raw.startsWith(' ') ? raw.slice(1) : raw });
+        }
+      }
+      return hunks;
+    }
+
+    async function fetchLatestCommitDiff(repoFullName, silent = false) {
+      state.loadingDiff = true;
+      if (state.activeTab === 'diff') renderMain(false);
+      try {
+        const commitsRes = await fetch(`https://api.github.com/repos/${repoFullName}/commits?per_page=1`, { headers: ghHeaders() });
+        if (!commitsRes.ok) throw new Error(`HTTP ${commitsRes.status}`);
+        const commits = await commitsRes.json();
+        if (!Array.isArray(commits) || !commits.length) {
+          state.diffs = [];
+          state.commitMeta = null;
+          return;
+        }
+        const sha = commits[0].sha;
+        const detailRes = await fetch(`https://api.github.com/repos/${repoFullName}/commits/${sha}`, { headers: ghHeaders() });
+        if (!detailRes.ok) throw new Error(`HTTP ${detailRes.status}`);
+        const detail = await detailRes.json();
+
+        state.commitMeta = {
+          sha: sha.slice(0, 7),
+          message: (detail.commit?.message || '').split('\n')[0],
+          author: detail.commit?.author?.name || 'Unknown',
+          url: detail.html_url
+        };
+        state.diffs = (detail.files || []).slice(0, 12).map(f => ({
+          path: f.filename,
+          status: f.status,
+          reviewed: false,
+          added: f.additions || 0,
+          removed: f.deletions || 0,
+          rawPatch: f.patch || '',
+          comments: [],
+          hunks: parseUnifiedPatch(f.patch || '')
+        }));
+        state.selectedDiffIndex = 0;
+        if (!silent) showToast(`Đã tải commit ${state.commitMeta.sha} (${state.diffs.length} file)`);
+      } catch (err) {
+        state.diffs = [];
+        state.commitMeta = null;
+        if (!silent) showToast(`Lỗi tải diff: ${err.message}`);
+      } finally {
+        state.loadingDiff = false;
+        updateChrome();
+        if (state.activeTab === 'diff') renderMain(false);
+      }
+    }
+
+    // =========================================================================
+    // GOOGLE GEMINI REST API STREAMING (LIVE SSE)
+    // =========================================================================
+    function buildSystemContext() {
+      const filesSummary = state.diffs.slice(0, 5).map(d => {
+        const snippet = (d.rawPatch || '').slice(0, 900);
+        return `File: ${d.path} (+${d.added}/-${d.removed})\n${snippet}`;
+      }).join('\n---\n');
+
+      return `You are Antigravity Mobile, a concise, senior AI coding assistant running on the user's iPhone.
+Respond in the user's language (Vietnamese if they write Vietnamese). Keep answers crisp, actionable, and mobile-readable.
+Active GitHub repo: ${state.activeRepo} (branch: ${state.activeBranch})
+${state.commitMeta ? `Latest commit: ${state.commitMeta.sha} — "${state.commitMeta.message}"` : ''}
+${filesSummary ? `Recent commit diff context:\n${filesSummary}` : ''}`;
+    }
+
+    async function streamGeminiReply(userText, replyMsg) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:streamGenerateContent?alt=sse`;
+      state.abortController = new AbortController();
+
+      // Build multi-turn history (last 8 messages)
+      const contents = state.messages
+        .filter(m => m.id !== replyMsg.id && m.id !== 'welcome' && m.text)
+        .slice(-8)
+        .map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+      const body = {
+        systemInstruction: { parts: [{ text: buildSystemContext() }] },
+        contents
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': state.geminiKey
+        },
+        body: JSON.stringify(body),
+        signal: state.abortController.signal
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 160)}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      const main = document.getElementById('main-content');
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+          try {
+            const payload = JSON.parse(jsonStr);
+            const chunk = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+            if (chunk) {
+              replyMsg.text += chunk;
+              renderMain(false);
+              main.scrollTop = main.scrollHeight;
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    async function callGeminiOnce(prompt, systemPrompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': state.geminiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '(Không có nội dung trả về)';
+    }
+
+    // =========================================================================
+    // CHROME & NAVIGATION
     // =========================================================================
     function setViewportMode(mode) {
       state.viewportMode = mode;
       const shell = document.getElementById('app-shell');
       const toolbar = document.getElementById('desktop-toolbar');
-      const statusBar = document.getElementById('status-bar');
-      const btnPhone = document.getElementById('mode-phone');
-      const btnFull = document.getElementById('mode-full');
-
       const isFull = mode === 'full';
       shell.classList.toggle('full-frame', isFull);
       shell.classList.toggle('phone-frame', !isFull);
       toolbar.classList.toggle('max-w-[980px]', isFull);
       toolbar.classList.toggle('max-w-[416px]', !isFull);
-      statusBar.classList.toggle('sm:flex', !isFull);
-      btnFull.setAttribute('aria-pressed', String(isFull));
-      btnPhone.setAttribute('aria-pressed', String(!isFull));
-
-      btnFull.className = isFull
+      document.getElementById('mode-full').setAttribute('aria-pressed', String(isFull));
+      document.getElementById('mode-phone').setAttribute('aria-pressed', String(!isFull));
+      document.getElementById('mode-full').className = isFull
         ? 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] t-fast'
         : 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] t-fast';
-      btnPhone.className = !isFull
+      document.getElementById('mode-phone').className = !isFull
         ? 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] t-fast'
         : 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] t-fast';
     }
 
     function updateChrome() {
-      const ws = getActiveWorkspace();
-      document.getElementById('header-repo').textContent = ws.repo;
-      document.getElementById('header-branch').textContent = ws.branch;
+      const liveGemini = !!state.geminiKey;
+      document.getElementById('header-repo').textContent = state.activeRepo;
+      document.getElementById('header-sub').textContent = liveGemini
+        ? `${state.activeBranch} · ${state.geminiModel}`
+        : `${state.activeBranch} · Demo (chưa có key)`;
 
-      const vmDot = document.getElementById('header-vm-dot');
-      vmDot.className = `inline-block w-2 h-2 rounded-full shrink-0 ${ws.status === 'Connected' ? 'bg-[var(--success)]' : 'bg-[var(--muted-foreground)]'}`;
+      const dotCls = liveGemini ? 'bg-[var(--success)]' : 'bg-[var(--warning)]';
+      document.getElementById('header-live-dot').className = `inline-block w-2 h-2 rounded-full shrink-0 ${dotCls}`;
+      const dDot = document.getElementById('desktop-mode-dot');
+      if (dDot) dDot.className = `inline-flex h-2 w-2 rounded-full ${dotCls}`;
+      const dLbl = document.getElementById('desktop-mode-label');
+      if (dLbl) dLbl.textContent = liveGemini ? `· Live ${state.geminiModel}` : '· Demo Mode';
 
-      const pCount = pendingApprovalsCount();
+      const pCount = state.approvals.filter(a => a.status === 'pending').length;
       const pill = document.getElementById('header-approval-pill');
-      const badgeApr = document.getElementById('badge-approvals');
-      if (pCount > 0) {
-        pill.classList.remove('hidden');
-        pill.setAttribute('aria-label', `${pCount} pending command approvals`);
-        document.getElementById('header-approval-count').textContent = pCount;
-        badgeApr.classList.remove('hidden');
-        badgeApr.textContent = pCount;
-      } else {
-        pill.classList.add('hidden');
-        badgeApr.classList.add('hidden');
-      }
+      const bApr = document.getElementById('badge-approvals');
+      pill.classList.toggle('hidden', pCount === 0);
+      bApr.classList.toggle('hidden', pCount === 0);
+      document.getElementById('header-approval-count').textContent = pCount;
+      bApr.textContent = pCount;
 
-      const aCount = activeAgentsCount();
-      const badgeAg = document.getElementById('badge-agents');
-      badgeAg.textContent = aCount;
-      badgeAg.classList.toggle('hidden', aCount === 0);
+      const aCount = state.agents.filter(a => a.status === 'running').length;
+      const bAg = document.getElementById('badge-agents');
+      bAg.classList.toggle('hidden', aCount === 0);
+      bAg.textContent = aCount;
 
       const unreviewed = state.diffs.filter(d => !d.reviewed).length;
-      const badgeDiff = document.getElementById('badge-diff');
-      badgeDiff.textContent = unreviewed;
-      badgeDiff.classList.toggle('hidden', unreviewed === 0);
+      const bDiff = document.getElementById('badge-diff');
+      bDiff.classList.toggle('hidden', unreviewed === 0);
+      bDiff.textContent = unreviewed;
 
       ['chat', 'agents', 'diff', 'approvals'].forEach(tab => {
         const el = document.getElementById(`tab-${tab}`);
         const active = state.activeTab === tab;
-        el.setAttribute('aria-selected', active ? 'true' : 'false');
+        el.setAttribute('aria-selected', String(active));
         el.classList.toggle('text-[var(--primary)]', active);
         el.classList.toggle('bg-primary-soft', active);
         el.classList.toggle('text-[var(--muted-foreground)]', !active);
       });
 
       document.getElementById('chat-composer').classList.toggle('hidden', state.activeTab !== 'chat');
-
       document.getElementById('icon-send').classList.toggle('hidden', state.isStreaming);
       document.getElementById('icon-stop').classList.toggle('hidden', !state.isStreaming);
-      document.getElementById('chat-action-btn').setAttribute('aria-label', state.isStreaming ? 'Stop streaming response' : 'Send message');
+      document.getElementById('chat-action-btn').setAttribute('aria-label', state.isStreaming ? 'Dừng trả lời' : 'Gửi tin nhắn');
     }
 
     function switchTab(tab) {
@@ -731,12 +711,8 @@
       state.activeTab = tab;
       updateChrome();
       renderMain(true);
-      if (tab === 'chat' && state.tabScroll.chat === null) {
-        main.scrollTop = main.scrollHeight;
-      } else {
-        main.scrollTop = state.tabScroll[tab] || 0;
-      }
-      announce(`Switched to ${tab} view`);
+      if (tab === 'chat' && state.tabScroll.chat === null) main.scrollTop = main.scrollHeight;
+      else main.scrollTop = state.tabScroll[tab] || 0;
     }
 
     function renderMain(animate = false) {
@@ -749,78 +725,42 @@
     }
 
     // =========================================================================
-    // 1. AGENT CHAT VIEW
+    // 1. CHAT VIEW
     // =========================================================================
     function renderChatView() {
-      const ws = getActiveWorkspace();
-      let html = `
-        <div class="px-4 py-4 space-y-4">
-          <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0" aria-hidden="true"></span>
-              <span class="truncate">VM · <span class="font-mono text-[var(--foreground)]">${esc(ws.vm)}</span></span>
+      const hasKey = !!state.geminiKey;
+      let html = `<div class="px-4 py-4 space-y-4">`;
+
+      if (!hasKey) {
+        html += `
+          <div class="bg-warning-soft border border-warning-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[var(--warning)]">Chưa kết nối Google Gemini API</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Thêm API key miễn phí để chat AI thật ngay trên iPhone.</div>
             </div>
-            ${ws.pr ? `<button onclick="switchTab('diff')" class="press-surface inline-flex items-center gap-1 font-mono text-[var(--primary)] font-semibold shrink-0 min-h-[32px] px-1">PR ${esc(ws.pr)} ${ICONS.arrowRight}</button>` : ''}
+            <button onclick="openSettingsSheet()" class="press-surface shrink-0 min-h-[40px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Kết nối</button>
           </div>
-      `;
+        `;
+      }
 
       state.messages.forEach(msg => {
         if (msg.role === 'user') {
           html += `
             <div class="flex flex-col items-end gap-1">
-              <div class="max-w-[86%] bg-[var(--primary)] text-[var(--primary-foreground)] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed wrap-anywhere">
-                ${esc(msg.text)}
-              </div>
+              <div class="max-w-[86%] bg-[var(--primary)] text-[var(--primary-foreground)] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed wrap-anywhere">${esc(msg.text)}</div>
               <span class="text-xs text-[var(--muted-foreground)] px-1 tabular-nums">${esc(msg.time)}</span>
             </div>
           `;
         } else {
-          const apr = msg.approvalRef ? state.approvals.find(a => a.id === msg.approvalRef) : null;
-          const toolsOpen = !!state.expandedTools[msg.id];
           html += `
             <div class="flex flex-col items-start gap-1.5">
               <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] px-0.5">
-                <span class="font-semibold text-[var(--foreground)]">Antigravity</span>
+                <span class="font-semibold text-[var(--foreground)]">${hasKey ? 'Gemini' : 'Antigravity'}</span>
                 <span class="tabular-nums">${esc(msg.time)}</span>
                 ${msg.streaming ? `<span class="inline-flex items-center gap-1.5 text-[var(--primary)] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-dot" aria-hidden="true"></span>Streaming</span>` : ''}
               </div>
-              <div class="w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl rounded-tl-md p-3.5 space-y-3">
-                <p class="text-sm leading-relaxed text-[var(--foreground)] wrap-anywhere">${formatInlineCode(msg.text)}</p>
-
-                ${msg.tools && msg.tools.length ? `
-                  <div class="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--background)]">
-                    <button onclick="toggleToolGroup('${msg.id}')" aria-expanded="${toolsOpen}" class="press-surface w-full min-h-[40px] flex items-center justify-between px-3 py-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-                      <span class="flex items-center gap-2">
-                        <span class="text-[var(--success)]">${ICONS.check}</span>
-                        <span>${msg.tools.length} tool steps executed</span>
-                      </span>
-                      <span class="inline-flex items-center gap-1 font-mono">${toolsOpen ? 'Hide' : 'Show'} ${toolsOpen ? ICONS.chevronUp : ICONS.chevronDown}</span>
-                    </button>
-                    ${toolsOpen ? `
-                      <div class="border-t border-[var(--border)] divide-y divide-[var(--card-border)]">
-                        ${msg.tools.map(t => `
-                          <div class="flex items-center justify-between gap-2 text-xs px-3 py-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                              <span class="w-2 h-2 rounded-full shrink-0 ${t.status === 'running' ? 'bg-[var(--primary)] animate-dot' : 'bg-[var(--success)]'}" aria-hidden="true"></span>
-                              <span class="font-mono text-[var(--code-foreground)] shrink-0">${esc(t.name)}</span>
-                              <span class="text-[var(--muted-foreground)] truncate">${esc(t.summary)}</span>
-                            </div>
-                            <span class="font-mono text-[var(--muted-foreground)] tabular-nums shrink-0">${esc(t.duration)}</span>
-                          </div>
-                        `).join('')}
-                      </div>
-                    ` : ''}
-                  </div>
-                ` : ''}
-
-                ${typeof msg.diffRef === 'number' ? `
-                  <button onclick="openDiffFromChat(${msg.diffRef})" class="press-surface w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]">
-                    <span class="font-mono truncate">Inspect diff · ${esc(state.diffs[msg.diffRef].path)}</span>
-                    <span class="inline-flex items-center gap-1 text-[var(--primary)] shrink-0 ml-2 font-semibold">Open ${ICONS.arrowRight}</span>
-                  </button>
-                ` : ''}
-
-                ${apr ? renderInlineApprovalCard(apr) : ''}
+              <div class="w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl rounded-tl-md p-3.5 text-sm leading-relaxed text-[var(--foreground)] wrap-anywhere">
+                ${msg.text ? renderMarkdown(msg.text) : '<span class="text-xs text-[var(--muted-foreground)]">Đang suy nghĩ…</span>'}
               </div>
             </div>
           `;
@@ -831,154 +771,89 @@
       return html;
     }
 
-    function renderInlineApprovalCard(apr) {
-      if (apr.status === 'pending') {
-        return `
-          <div class="bg-warning-soft border border-warning-soft rounded-xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--warning)]">${ICONS.shieldAlert} Approval Required</span>
-              <span class="text-[var(--muted-foreground)]">${esc(apr.risk)}</span>
-            </div>
-            <div class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] overflow-x-auto whitespace-nowrap">
-              $ ${esc(apr.command)}
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="approveCommand('${apr.id}')" class="press-surface flex-1 min-h-[44px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Approve & Run</button>
-              <button onclick="openDenySheet('${apr.id}')" class="press-surface min-h-[44px] px-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs font-medium">Deny</button>
-            </div>
-          </div>
-        `;
-      }
-      if (apr.status === 'running') {
-        return `
-          <div class="bg-primary-soft border border-primary-soft rounded-xl p-3 space-y-2">
-            <div class="flex items-center gap-2 text-xs font-semibold text-[var(--primary)]">
-              <span class="w-2 h-2 rounded-full bg-[var(--primary)] animate-dot" aria-hidden="true"></span>
-              <span class="font-mono truncate">${esc(apr.command)}</span>
-            </div>
-            <pre class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 overflow-x-auto text-[var(--muted-foreground)]">${esc(apr.output.join('\n') || 'Starting sandbox…')}</pre>
-          </div>
-        `;
-      }
-      if (apr.status === 'approved') {
-        return `
-          <div class="bg-success-soft border border-success-soft rounded-xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-xs gap-2">
-              <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--success)]">${ICONS.check} Executed · Exit 0</span>
-              <span class="font-mono text-[var(--muted-foreground)] truncate max-w-[55%]">${esc(apr.command)}</span>
-            </div>
-            ${apr.output.length ? `<pre class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 overflow-x-auto text-[var(--foreground)]">${esc(apr.output.join('\n'))}</pre>` : ''}
-          </div>
-        `;
-      }
-      return `
-        <div class="bg-error-soft border border-error-soft rounded-xl px-3 py-2.5 text-xs text-[var(--error)] font-medium space-y-1">
-          <div class="inline-flex items-center gap-1.5">${ICONS.close} Denied: <span class="font-mono wrap-anywhere">${esc(apr.command)}</span></div>
-          ${apr.denyReason ? `<div class="text-[var(--muted-foreground)] font-normal">Reason: ${esc(apr.denyReason)}</div>` : ''}
-        </div>
-      `;
-    }
-
     // =========================================================================
-    // 2. AGENTS DASHBOARD
+    // 2. AGENTS VIEW (REAL PARALLEL GEMINI SUBAGENTS)
     // =========================================================================
     function renderAgentsView() {
       const running = state.agents.filter(a => a.status === 'running').length;
-      const waiting = state.agents.filter(a => a.status === 'waiting').length;
       const done = state.agents.filter(a => a.status === 'done').length;
+      const errCount = state.agents.filter(a => a.status === 'error').length;
       const filtered = state.agents.filter(a => state.agentFilter === 'all' || a.status === state.agentFilter);
 
       return `
         <div class="px-4 py-4 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Active Agents</h1>
-              <p class="text-xs text-[var(--muted-foreground)]">Live background tasks & subagents</p>
+              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Gemini Agents</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Chạy tác vụ phân tích song song</p>
             </div>
             <button onclick="openNewAgentSheet()" class="press-surface inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
-              ${ICONS.plus}
-              <span>New Task</span>
+              ${ICONS.plus} <span>Tạo Agent</span>
             </button>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
-              <div class="text-xs text-[var(--muted-foreground)]">Running</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Đang chạy</div>
               <div class="text-xl font-semibold tabular-nums text-[var(--primary)] mt-0.5">${running}</div>
             </div>
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
-              <div class="text-xs text-[var(--muted-foreground)]">Needs Input</div>
-              <div class="text-xl font-semibold tabular-nums text-[var(--warning)] mt-0.5">${waiting}</div>
-            </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
-              <div class="text-xs text-[var(--muted-foreground)]">Done</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Hoàn thành</div>
               <div class="text-xl font-semibold tabular-nums text-[var(--success)] mt-0.5">${done}</div>
             </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">Lỗi</div>
+              <div class="text-xl font-semibold tabular-nums text-[var(--error)] mt-0.5">${errCount}</div>
+            </div>
           </div>
 
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter agents">
-            ${['all', 'running', 'waiting', 'done'].map(f => {
-              const labels = { all: 'All', running: 'Running', waiting: 'Needs Input', done: 'Completed' };
-              const active = state.agentFilter === f;
-              return `<button aria-pressed="${active}" onclick="setAgentFilter('${f}')" class="press-surface shrink-0 min-h-[38px] text-xs px-3.5 py-1.5 rounded-full font-medium border ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]'}">${labels[f]}</button>`;
-            }).join('')}
-          </div>
-
-          <div class="space-y-3">
-            ${filtered.length === 0 ? `
-              <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 text-center text-xs text-[var(--muted-foreground)]">No agents in this state.</div>
-            ` : filtered.map(ag => {
-              const badge = ag.status === 'running'
-                ? `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-primary-soft text-[var(--primary)]"><span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-dot" aria-hidden="true"></span>Running</span>`
-                : ag.status === 'waiting'
-                ? `<span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-warning-soft text-[var(--warning)]">${ICONS.shieldAlert} Approval</span>`
-                : `<span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-success-soft text-[var(--success)]">${ICONS.check} Done</span>`;
-
-              return `
+          ${filtered.length === 0 ? `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-semibold text-[var(--foreground)]">Chưa có Agent nào</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Bấm <strong>Tạo Agent</strong> để chạy một tác vụ Gemini song song (vd: Audit bảo mật diff, Viết test, Tóm tắt repo).</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${filtered.map(ag => `
                 <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--foreground)] truncate">${esc(ag.name)}</h2>
                       <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(ag.role)} · <span id="timer-${ag.id}" class="tabular-nums font-mono">${formatDuration(ag.elapsedSec)}</span></div>
                     </div>
-                    ${badge}
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${ag.status === 'running' ? 'bg-primary-soft text-[var(--primary)]' : ag.status === 'done' ? 'bg-success-soft text-[var(--success)]' : 'bg-error-soft text-[var(--error)]'}">
+                      ${ag.status === 'running' ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-dot"></span>Running' : ag.status === 'done' ? 'Done' : 'Error'}
+                    </span>
                   </div>
-
-                  <div class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 truncate">
-                    ${esc(ag.currentAction)}
+                  <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 line-clamp-2 wrap-anywhere">
+                    ${esc(ag.summary || 'Đang gọi Google Gemini API…')}
                   </div>
-
-                  <div class="space-y-1">
-                    <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
-                      <span>Progress</span>
-                      <span id="prog-${ag.id}">${ag.progress}%</span>
-                    </div>
-                    <div class="h-2 w-full bg-[var(--secondary)] rounded-full overflow-hidden" role="progressbar" aria-valuenow="${ag.progress}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ag.name)} progress">
-                      <div id="bar-${ag.id}" class="h-full rounded-full ${ag.status === 'done' ? 'bg-[var(--success)]' : ag.status === 'waiting' ? 'bg-[var(--warning)]' : 'bg-[var(--primary)]'}" style="width: ${ag.progress}%"></div>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2">
-                    <button onclick="openAgentDetail('${ag.id}')" class="press-surface flex-1 min-h-[44px] px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium">Inspect Logs</button>
-                    ${ag.status === 'waiting'
-                      ? `<button onclick="switchTab('approvals')" class="press-surface min-h-[44px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Review</button>`
-                      : ag.status === 'running'
-                      ? `<button onclick="stopAgentWithUndo('${ag.id}')" class="press-surface min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">Stop</button>`
-                      : `<button onclick="switchTab('chat')" class="press-surface min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">Chat</button>`
-                    }
-                  </div>
+                  <button onclick="openAgentDetail('${ag.id}')" class="press-surface w-full min-h-[42px] px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium">Xem kết quả & Tiếp tục hỏi</button>
                 </article>
-              `;
-            }).join('')}
-          </div>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }
 
     // =========================================================================
-    // 3. CODE DIFF REVIEW VIEW
+    // 3. DIFF VIEW (REAL GITHUB COMMIT DIFFS)
     // =========================================================================
     function renderDiffView() {
+      if (state.loadingDiff) {
+        return `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">Đang tải commit diff thật từ GitHub…</div>`;
+      }
+      if (!state.diffs.length) {
+        return `
+          <div class="px-4 py-6 text-center space-y-3">
+            <div class="text-sm font-semibold text-[var(--foreground)]">Chưa có file diff</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Không tìm thấy commit patch cho <code>${esc(state.activeRepo)}</code>.</p>
+            <button onclick="fetchLatestCommitDiff(state.activeRepo)" class="press-surface min-h-[44px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Tải lại từ GitHub</button>
+          </div>
+        `;
+      }
+
       const file = state.diffs[state.selectedDiffIndex] || state.diffs[0];
       const reviewedCount = state.diffs.filter(d => d.reviewed).length;
       const totalAdd = state.diffs.reduce((s, d) => s + d.added, 0);
@@ -987,25 +862,18 @@
       return `
         <div class="px-4 py-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Code Review</h1>
-              <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+            <div class="min-w-0">
+              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)] truncate">Commit ${esc(state.commitMeta?.sha || '')}</h1>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(state.commitMeta?.message || '')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5">
                 ${reviewedCount}/${state.diffs.length} reviewed ·
                 <span class="text-[var(--success)] font-mono">+${totalAdd}</span>
                 <span class="text-[var(--error)] font-mono">-${totalDel}</span>
               </div>
             </div>
-            <button onclick="commitChanges()" class="press-surface min-h-[44px] px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
-              Commit & Push
+            <button onclick="fetchLatestCommitDiff(state.activeRepo)" aria-label="Reload diff from GitHub" class="press-surface min-w-[44px] min-h-[44px] rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center text-[var(--foreground)]">
+              ${ICONS.refresh}
             </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2" role="group" aria-label="File review progress">
-            ${state.diffs.map((d, idx) => `
-              <button onclick="selectDiffFile(${idx})" aria-label="View ${esc(d.path)} (${d.reviewed ? 'reviewed' : 'unreviewed'})" class="py-2 flex items-center">
-                <span class="block w-full h-1.5 rounded-full ${d.reviewed ? 'bg-[var(--success)]' : idx === state.selectedDiffIndex ? 'bg-[var(--primary)]' : 'bg-[var(--secondary)]'}"></span>
-              </button>
-            `).join('')}
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -1026,55 +894,44 @@
             <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--sidebar)]">
               <span class="font-mono text-xs text-[var(--foreground)] wrap-anywhere">${esc(file.path)}</span>
               <div class="flex items-center gap-2 shrink-0">
-                <button onclick="toggleChangesOnly()" aria-pressed="${state.diffChangesOnly}" class="press-surface min-h-[36px] text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] ${state.diffChangesOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">
+                <button onclick="toggleChangesOnly()" class="press-surface min-h-[36px] text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] ${state.diffChangesOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">
                   ${state.diffChangesOnly ? 'Changed' : 'All'}
                 </button>
-                <button onclick="toggleFileReviewed(${state.selectedDiffIndex})" aria-pressed="${file.reviewed}" class="press-surface min-h-[36px] inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg font-medium border ${file.reviewed ? 'bg-success-soft border-success-soft text-[var(--success)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">
-                  ${file.reviewed ? `${ICONS.check} Reviewed` : 'Mark Done'}
+                <button onclick="toggleFileReviewed(${state.selectedDiffIndex})" class="press-surface min-h-[36px] inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg font-medium border ${file.reviewed ? 'bg-success-soft border-success-soft text-[var(--success)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">
+                  ${file.reviewed ? `${ICONS.check} Done` : 'Mark Done'}
                 </button>
               </div>
             </div>
 
-            <div class="px-3.5 py-2 text-xs text-[var(--muted-foreground)] border-b border-[var(--card-border)] bg-[var(--background)]">
-              Tap any line below to attach a line-specific comment for Antigravity.
-            </div>
-
-            <div class="overflow-x-auto font-mono text-xs leading-6">
-              ${file.hunks.map(hunk => `
-                <div class="diff-hunk px-3 py-1.5 text-[var(--primary)] border-b border-[var(--card-border)] whitespace-pre">${esc(hunk.header)}</div>
-                ${hunk.lines
-                  .filter(l => !state.diffChangesOnly || l.type !== 'ctx')
-                  .map(line => {
+            ${file.hunks.length === 0 ? `
+              <div class="p-4 text-xs text-[var(--muted-foreground)]">File nhị phân hoặc diff quá lớn nên GitHub không trả patch trực tiếp.</div>
+            ` : `
+              <div class="overflow-x-auto font-mono text-xs leading-6 max-h-[380px] overflow-y-auto">
+                ${file.hunks.map(hunk => `
+                  <div class="diff-hunk px-3 py-1.5 text-[var(--primary)] border-b border-[var(--card-border)] whitespace-pre">${esc(hunk.header)}</div>
+                  ${hunk.lines.filter(l => !state.diffChangesOnly || l.type !== 'ctx').map(line => {
                     const rowCls = line.type === 'add' ? 'diff-add' : line.type === 'del' ? 'diff-del' : '';
                     const sym = line.type === 'add' ? '+' : line.type === 'del' ? '-' : ' ';
                     const symCls = line.type === 'add' ? 'text-[var(--success)] font-bold' : line.type === 'del' ? 'text-[var(--error)] font-bold' : 'text-[var(--muted-foreground)]';
                     const lineNo = line.cur ?? line.old ?? '';
                     return `
-                      <button onclick="openDiffCommentSheet(${state.selectedDiffIndex}, '${lineNo}')" aria-label="Comment on line ${lineNo}" class="w-full text-left flex min-h-[28px] items-center ${rowCls} hover:opacity-85">
+                      <button onclick="openDiffCommentSheet(${state.selectedDiffIndex}, '${lineNo}')" class="w-full text-left flex min-h-[28px] items-center ${rowCls} hover:opacity-85">
                         <span class="w-9 shrink-0 text-right pr-2 select-none text-[var(--muted-foreground)] tabular-nums border-r border-[var(--card-border)]">${lineNo}</span>
                         <span class="w-5 shrink-0 text-center select-none ${symCls}">${sym}</span>
                         <span class="pr-3 whitespace-pre text-[var(--foreground)]">${esc(line.text)}</span>
                       </button>
                     `;
                   }).join('')}
-              `).join('')}
-            </div>
-
-            ${file.comments.length ? `
-              <div class="border-t border-[var(--border)] p-3 space-y-2 bg-[var(--background)]">
-                ${file.comments.map(c => `
-                  <div class="text-xs bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-                    <div class="font-semibold text-[var(--primary)] font-mono mb-0.5">${c.line ? `Line ${esc(c.line)} · ` : ''}Sent to Agent Chat</div>
-                    <div class="text-[var(--foreground)] wrap-anywhere">${esc(c.text)}</div>
-                  </div>
                 `).join('')}
               </div>
-            ` : ''}
+            `}
 
             <div class="px-3.5 py-3 border-t border-[var(--border)] flex items-center gap-2 bg-[var(--card)]">
-              <button onclick="openDiffCommentSheet(${state.selectedDiffIndex}, '')" class="press-surface flex-1 min-h-[44px] px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium">Request Edit</button>
-              <button onclick="nextUnreviewedFile()" class="press-surface inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">
-                <span>Next File</span> ${ICONS.arrowRight}
+              <button onclick="askGeminiReviewFile(${state.selectedDiffIndex})" class="press-surface flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+                ${ICONS.sparkle} <span>Nhờ Gemini Review file</span>
+              </button>
+              <button onclick="nextUnreviewedFile()" class="press-surface inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">
+                Next ${ICONS.arrowRight}
               </button>
             </div>
           </div>
@@ -1083,11 +940,10 @@
     }
 
     // =========================================================================
-    // 4. APPROVALS & COMMAND EXECUTION VIEW
+    // 4. ACTIONS / APPROVALS VIEW (REAL GITHUB API WRITE GATES)
     // =========================================================================
     function renderApprovalsView() {
       const pending = state.approvals.filter(a => a.status === 'pending' || a.status === 'running');
-      const safePending = state.approvals.filter(a => a.status === 'pending' && a.riskLevel === 'safe');
       const history = state.approvals.filter(a => a.status === 'approved' || a.status === 'denied');
       const list = state.approvalView === 'pending' ? pending : history;
 
@@ -1095,93 +951,57 @@
         <div class="px-4 py-4 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Approvals</h1>
-              <p class="text-xs text-[var(--muted-foreground)]">Sandbox command gates</p>
+              <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">GitHub Actions</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Duyệt trước khi ghi lên GitHub</p>
             </div>
-            <div class="flex items-center bg-[var(--card)] border border-[var(--border)] rounded-xl p-1 text-xs" role="group" aria-label="Approval filter">
-              <button aria-pressed="${state.approvalView === 'pending'}" onclick="setApprovalView('pending')" class="min-h-[34px] px-2.5 rounded-lg font-medium t-fast ${state.approvalView === 'pending' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Pending (${pending.length})</button>
-              <button aria-pressed="${state.approvalView === 'history'}" onclick="setApprovalView('history')" class="min-h-[34px] px-2.5 rounded-lg font-medium t-fast ${state.approvalView === 'history' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">History (${history.length})</button>
-            </div>
+            <button onclick="openCreateIssueSheet()" class="press-surface inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+              ${ICONS.plus} <span>Tạo Issue</span>
+            </button>
           </div>
 
-          ${state.approvalView === 'pending' && safePending.length > 0 ? `
-            <button onclick="approveAllSafe()" class="press-surface w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-success-soft border border-success-soft text-[var(--success)] text-xs font-semibold flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-2">${ICONS.shieldCheck} Approve all safe local commands (${safePending.length})</span>
-              <span class="inline-flex items-center gap-1 shrink-0">Run ${ICONS.arrowRight}</span>
-            </button>
-          ` : ''}
+          <div class="flex items-center bg-[var(--card)] border border-[var(--border)] rounded-xl p-1 text-xs" role="group">
+            <button onclick="setApprovalView('pending')" class="flex-1 min-h-[36px] rounded-lg font-medium ${state.approvalView === 'pending' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Chờ duyệt (${pending.length})</button>
+            <button onclick="setApprovalView('history')" class="flex-1 min-h-[36px] rounded-lg font-medium ${state.approvalView === 'history' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Lịch sử (${history.length})</button>
+          </div>
 
           ${list.length === 0 ? `
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-7 text-center space-y-2">
-              <div class="w-11 h-11 rounded-full bg-success-soft text-[var(--success)] mx-auto flex items-center justify-center">${ICONS.check}</div>
-              <h2 class="text-sm font-semibold text-[var(--foreground)]">Queue clear</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">No commands are waiting for your approval.</p>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 text-center space-y-2">
+              <div class="w-10 h-10 rounded-full bg-success-soft text-[var(--success)] mx-auto flex items-center justify-center">${ICONS.check}</div>
+              <div class="text-sm font-semibold text-[var(--foreground)]">Không có thao tác chờ duyệt</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Mọi thao tác ghi lên GitHub (như tạo Issue thật) sẽ chờ bạn xác nhận tại đây. Lưu ý: lệnh terminal cục bộ cần Backend VM riêng.</p>
             </div>
-          ` : list.map(apr => {
-            const riskCls = apr.riskLevel === 'warning'
-              ? 'bg-warning-soft text-[var(--warning)] border-warning-soft'
-              : 'bg-success-soft text-[var(--success)] border-success-soft';
-
-            return `
-              <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${riskCls}">
-                    ${apr.riskLevel === 'warning' ? ICONS.shieldAlert : ICONS.shieldCheck}
-                    ${esc(apr.risk)}
-                  </span>
-                  <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${esc(apr.time)}</span>
+          ` : list.map(apr => `
+            <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-warning-soft text-[var(--warning)] border border-warning-soft">${ICONS.shieldAlert} ${esc(apr.type)}</span>
+                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${esc(apr.time)}</span>
+              </div>
+              <div class="text-sm font-semibold text-[var(--foreground)] wrap-anywhere">${esc(apr.title)}</div>
+              <div class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-[var(--muted-foreground)] wrap-anywhere">${esc(apr.repo)}</div>
+              ${apr.body ? `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed wrap-anywhere">${esc(apr.body)}</p>` : ''}
+              ${apr.resultUrl ? `<a href="${esc(apr.resultUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] underline">Mở trên GitHub ${ICONS.arrowRight}</a>` : ''}
+              ${apr.error ? `<div class="text-xs text-[var(--error)]">${esc(apr.error)}</div>` : ''}
+              ${apr.status === 'pending' ? `
+                <div class="flex items-center gap-2">
+                  <button onclick="executeApproval('${apr.id}')" class="press-surface flex-1 min-h-[44px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Xác nhận & Gửi GitHub</button>
+                  <button onclick="denyApproval('${apr.id}')" class="press-surface min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">Hủy</button>
                 </div>
-
-                <div>
-                  <div class="text-xs text-[var(--muted-foreground)] mb-1.5">Agent: <span class="text-[var(--foreground)] font-medium">${esc(apr.agent)}</span></div>
-                  <div class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-[var(--foreground)] overflow-x-auto whitespace-nowrap">
-                    $ ${esc(apr.command)}
-                  </div>
-                  <div class="font-mono text-xs text-[var(--muted-foreground)] mt-1.5 wrap-anywhere">cwd: ${esc(apr.cwd)}</div>
-                </div>
-
-                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(apr.reason)}</p>
-
-                ${apr.output.length ? `
-                  <pre class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto text-[var(--foreground)] leading-relaxed">${esc(apr.output.join('\n'))}</pre>
-                ` : ''}
-
-                ${apr.status === 'pending' ? `
-                  <div class="flex items-center gap-2 pt-0.5">
-                    <button onclick="approveCommand('${apr.id}')" class="press-surface flex-1 min-h-[44px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Approve & Run</button>
-                    <button onclick="openDenySheet('${apr.id}')" class="press-surface min-h-[44px] px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium">Deny</button>
-                  </div>
-                ` : apr.status === 'running' ? `
-                  <div class="flex items-center gap-2 text-xs font-medium text-[var(--primary)]">
-                    <span class="w-2 h-2 rounded-full bg-[var(--primary)] animate-dot" aria-hidden="true"></span>
-                    Executing in VM sandbox…
-                  </div>
-                ` : apr.status === 'approved' ? `
-                  <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--success)]">${ICONS.check} Approved & completed (exit 0)</div>
-                ` : `
-                  <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--error)]">${ICONS.close} Denied${apr.denyReason ? ` — ${esc(apr.denyReason)}` : ''}</div>
-                `}
-              </article>
-            `;
-          }).join('')}
+              ` : apr.status === 'running' ? `
+                <div class="text-xs font-medium text-[var(--primary)]">Đang gọi GitHub API…</div>
+              ` : apr.status === 'approved' ? `
+                <div class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success)]">${ICONS.check} Đã thực thi thành công</div>
+              ` : `
+                <div class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--error)]">${ICONS.close} Đã hủy</div>
+              `}
+            </article>
+          `).join('')}
         </div>
       `;
     }
 
     // =========================================================================
-    // INTERACTIONS: CHAT (IME-SAFE ENTER), APPROVALS (WITH UNDO), AGENTS, DIFF
+    // CHAT SUBMIT & STREAMING CONTROL
     // =========================================================================
-    function toggleToolGroup(msgId) {
-      state.expandedTools[msgId] = !state.expandedTools[msgId];
-      renderMain(false);
-    }
-
-    function openDiffFromChat(idx) {
-      state.selectedDiffIndex = idx;
-      switchTab('diff');
-    }
-
-    // IME-safe Enter handling (Vietnamese Telex / VNI won't accidentally submit)
     function handleComposerKeydown(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         if (e.isComposing || e.keyCode === 229) return;
@@ -1196,41 +1016,29 @@
     }
 
     function stopStreaming() {
-      if (!state.isStreaming) return;
-      clearInterval(state.streamingTimer);
+      if (state.abortController) state.abortController.abort();
       state.isStreaming = false;
       const last = state.messages[state.messages.length - 1];
       if (last && last.streaming) {
         last.streaming = false;
-        last.text = (last.text || 'Generation stopped.') + ' [stopped]';
+        last.text = (last.text || '') + '\n\n*(Đã dừng)*';
       }
       updateChrome();
       renderMain(false);
-      showToast('Stopped response stream');
     }
 
-    function handleChatSubmit(e) {
+    async function handleChatSubmit(e) {
       e.preventDefault();
       if (state.isStreaming) { stopStreaming(); return; }
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
 
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      state.messages.push({ id: 'm-' + Date.now(), role: 'user', time: timeStr, text });
+      const t = nowTime();
+      state.messages.push({ id: 'u-' + Date.now(), role: 'user', time: t, text });
       input.value = '';
 
-      const replyId = 'a-' + Date.now();
-      const replyMsg = {
-        id: replyId,
-        role: 'agent',
-        time: timeStr,
-        text: '',
-        streaming: true,
-        tools: [{ name: 'search_code', summary: `Context for "${text.slice(0, 26)}"`, status: 'running', duration: '…' }]
-      };
-      state.expandedTools[replyId] = true;
+      const replyMsg = { id: 'a-' + Date.now(), role: 'agent', time: t, text: '', streaming: true };
       state.messages.push(replyMsg);
       state.isStreaming = true;
       updateChrome();
@@ -1238,202 +1046,101 @@
       const main = document.getElementById('main-content');
       main.scrollTop = main.scrollHeight;
 
-      const lower = text.toLowerCase();
-      let fullText = 'Checked the active branch and confirmed `src/webhooks/verify.ts` matches the replay-protection spec. Ready for your next instruction.';
-      let newApproval = null;
-
-      if (lower.includes('test')) {
-        fullText = 'Queued the targeted webhook test suite. Approve below to run it inside your VM sandbox.';
-        newApproval = {
-          id: 'apr-' + Date.now(),
-          command: 'npm test -- --runInBand tests/webhooks.test.ts',
-          cwd: '/home/antigravity/' + getActiveWorkspace().repo,
-          agent: 'Primary Agent',
-          risk: 'Safe · Local Test',
-          riskLevel: 'safe',
-          reason: 'Execute webhook verification unit tests requested from chat.',
-          status: 'pending',
-          time: timeStr,
-          denyReason: '',
-          output: []
-        };
-      } else if (lower.includes('pr') || lower.includes('github')) {
-        fullText = 'Prepared a draft PR on GitHub with the diff summary and test results. Approve the `gh pr create` command below.';
-        newApproval = {
-          id: 'apr-' + Date.now(),
-          command: 'gh pr create --draft --title "Harden Stripe webhook verification"',
-          cwd: '/home/antigravity/' + getActiveWorkspace().repo,
-          agent: 'Primary Agent',
-          risk: 'Network · GitHub PR',
-          riskLevel: 'warning',
-          reason: 'Publish a draft pull request using the connected GitHub CLI.',
-          status: 'pending',
-          time: timeStr,
-          denyReason: '',
-          output: []
-        };
-      } else if (lower.includes('plan') || lower.includes('cache')) {
-        fullText = 'Implementation plan: 1) Store `event.id` in Redis with `SET NX EX 600`, 2) Return `200 { deduplicated: true }` for duplicates, 3) Add parallel retry concurrency tests.';
-      } else if (lower.includes('diff') || lower.includes('review')) {
-        fullText = 'Reviewed all 3 modified files. Recommendation: validate `STRIPE_WEBHOOK_SECRET` at server startup so missing env vars fail fast.';
-        replyMsg.diffRef = 1;
-      }
-
-      const words = fullText.split(' ');
-      let i = 0;
-
-      setTimeout(() => {
-        if (!state.isStreaming) return;
-        replyMsg.tools[0].status = 'done';
-        replyMsg.tools[0].duration = '0.4s';
-        renderMain(false);
-
-        state.streamingTimer = setInterval(() => {
-          i += 3;
-          replyMsg.text = words.slice(0, i).join(' ');
-          if (i >= words.length) {
-            clearInterval(state.streamingTimer);
-            replyMsg.streaming = false;
-            state.isStreaming = false;
-            if (newApproval) {
-              state.approvals.unshift(newApproval);
-              replyMsg.approvalRef = newApproval.id;
-              announce('New command approval required');
-            }
-            updateChrome();
-          }
-          renderMain(false);
-          main.scrollTop = main.scrollHeight;
-        }, 65);
-      }, 420);
-    }
-
-    function setApprovalView(view) { state.approvalView = view; renderMain(false); }
-
-    function approveAllSafe() {
-      const safeIds = state.approvals.filter(a => a.status === 'pending' && a.riskLevel === 'safe').map(a => a.id);
-      safeIds.forEach(id => approveCommand(id));
-    }
-
-    function approveCommand(id) {
-      const apr = state.approvals.find(a => a.id === id);
-      if (!apr || apr.status !== 'pending') return;
-
-      apr.status = 'running';
-      apr.output = [`$ ${apr.command}`];
-      updateChrome();
-      renderMain(false);
-
-      const lines = apr.command.includes('npm test')
-        ? [
-            'PASS tests/webhooks.test.ts (0.81s)',
-            '  PASS rejects replayed timestamps older than 300s (5 ms)',
-            '  PASS uses constant-time comparison for v1 digest (2 ms)',
-            'Test Suites: 1 passed, 1 total · Exit code 0'
-          ]
-        : apr.command.includes('git push')
-        ? [
-            'Enumerating objects: 9, done.',
-            'To github.com:acme/checkout-api.git',
-            '   a91c402..f38d11e  feat/stripe-webhooks -> feat/stripe-webhooks'
-          ]
-        : [
-            'Creating draft PR for feat/stripe-webhooks into main…',
-            'https://github.com/acme/checkout-api/pull/418'
-          ];
-
-      let idx = 0;
-      const timer = setInterval(() => {
-        if (idx < lines.length) {
-          apr.output.push(lines[idx++]);
-          renderMain(false);
-        } else {
-          clearInterval(timer);
-          apr.status = 'approved';
-          const ag = state.agents.find(a => a.id === 'ag-1');
-          if (ag && apr.id === 'apr-1') {
-            ag.status = 'done';
-            ag.progress = 100;
-            ag.currentAction = 'Completed · All webhook tests passing';
-            ag.logs.push('[09:41:09] Approved & passed: npm test -- tests/webhooks.test.ts');
-          }
+      if (!state.geminiKey) {
+        // Helpful demo fallback when no Gemini API key yet
+        setTimeout(() => {
+          replyMsg.streaming = false;
+          state.isStreaming = false;
+          replyMsg.text = `*(Chế độ Demo — chưa có Gemini API key)*\n\nĐể nhận câu trả lời thật từ **Google Gemini** cho câu hỏi "${text}", hãy bấm icon **Cài đặt (bánh răng)** góc trên phải và dán **Gemini API Key** của bạn (lấy miễn phí tại Google AI Studio).`;
           updateChrome();
           renderMain(false);
-          showToast('Executed successfully (exit 0)');
-          announce('Command completed with exit code 0');
+          main.scrollTop = main.scrollHeight;
+        }, 450);
+        return;
+      }
+
+      try {
+        await streamGeminiReply(text, replyMsg);
+        if (!replyMsg.text) replyMsg.text = '*(Gemini không trả về nội dung)*';
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          replyMsg.text = `**Lỗi gọi Gemini API:** ${err.message}\n\nKiểm tra lại API key trong mục **Cài đặt (bánh răng)**.`;
         }
-      }, 340);
+      } finally {
+        replyMsg.streaming = false;
+        state.isStreaming = false;
+        state.abortController = null;
+        updateChrome();
+        renderMain(false);
+        main.scrollTop = main.scrollHeight;
+      }
     }
 
-    function openDenySheet(id) {
-      const apr = state.approvals.find(a => a.id === id);
-      if (!apr) return;
+    // =========================================================================
+    // AGENTS, DIFF, ACTIONS & SHEETS
+    // =========================================================================
+    function openNewAgentSheet() {
       openSheet(`
         <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-          <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Deny Command</h2>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
+          <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Chạy Gemini Agent song song</h2>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
         </div>
-        <div class="p-4 space-y-3.5">
-          <div class="font-mono text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-[var(--foreground)] wrap-anywhere">$ ${esc(apr.command)}</div>
-          <div class="flex flex-wrap gap-2">
-            ${['Not ready to push', 'Run narrower test', 'Check diff first'].map(r => `
-              <button onclick="confirmDeny('${id}', '${r}')" class="press-surface min-h-[38px] text-xs px-3 py-1.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)]">${r}</button>
-            `).join('')}
+        <form novalidate onsubmit="launchRealAgent(event)" class="p-4 space-y-3.5">
+          <div>
+            <label for="new-agent-title" class="block text-xs font-medium text-[var(--foreground)] mb-1">Nhiệm vụ cho Agent <span class="text-[var(--error)]">*</span></label>
+            <input id="new-agent-title" type="text" placeholder="VD: Audit bảo mật cho diff hiện tại" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
           </div>
-          <form onsubmit="confirmDenyForm(event, '${id}')" class="space-y-2.5">
-            <label for="deny-reason-input" class="block text-xs font-medium text-[var(--muted-foreground)]">Custom reason (optional)</label>
-            <div class="flex gap-2">
-              <input id="deny-reason-input" type="text" placeholder="Tell the agent why…" class="flex-1 min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-              <button type="submit" class="press-surface min-h-[44px] px-4 rounded-xl bg-error-soft border border-error-soft text-[var(--error)] text-xs font-semibold">Deny</button>
-            </div>
-          </form>
-        </div>
+          <div>
+            <label for="new-agent-role" class="block text-xs font-medium text-[var(--foreground)] mb-1">Vai trò</label>
+            <select id="new-agent-role" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)]">
+              <option value="Security Auditor">Security & Bug Auditor</option>
+              <option value="Code Reviewer">Senior Code Reviewer</option>
+              <option value="Test Engineer">Unit Test Writer</option>
+            </select>
+          </div>
+          <button type="submit" class="press-surface w-full min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Khởi chạy Agent</button>
+        </form>
       `);
     }
 
-    function confirmDenyForm(e, id) {
+    async function launchRealAgent(e) {
       e.preventDefault();
-      confirmDeny(id, document.getElementById('deny-reason-input').value.trim());
-    }
+      const title = document.getElementById('new-agent-title').value.trim();
+      const role = document.getElementById('new-agent-role').value;
+      if (!title) { showToast('Vui lòng nhập nhiệm vụ'); return; }
+      if (!state.geminiKey) { closeSheet(); openSettingsSheet(); showToast('Cần Gemini API Key để chạy Agent thật'); return; }
 
-    function confirmDeny(id, reason) {
-      const apr = state.approvals.find(a => a.id === id);
-      if (apr && apr.status === 'pending') {
-        apr.status = 'denied';
-        apr.denyReason = reason || '';
-      }
+      const ag = {
+        id: 'ag-' + Date.now(),
+        name: title,
+        role,
+        status: 'running',
+        elapsedSec: 0,
+        summary: 'Đang gọi Google Gemini API…',
+        output: ''
+      };
+      state.agents.unshift(ag);
       closeSheet();
       updateChrome();
-      renderMain(false);
-      showToast('Command denied — agent notified', () => {
-        if (apr) {
-          apr.status = 'pending';
-          apr.denyReason = '';
-          updateChrome();
-          renderMain(false);
-          showToast('Restored command to pending queue');
-        }
-      });
-    }
+      switchTab('agents');
 
-    function setAgentFilter(f) { state.agentFilter = f; renderMain(false); }
-
-    function stopAgentWithUndo(id) {
-      const ag = state.agents.find(a => a.id === id);
-      if (!ag) return;
-      const prevAction = ag.currentAction;
-      ag.status = 'done';
-      ag.currentAction = 'Stopped from mobile client';
-      ag.logs.push('[09:41:20] Task stopped by user');
-      updateChrome();
-      renderMain(false);
-      showToast(`Stopped "${ag.name}"`, () => {
-        ag.status = 'running';
-        ag.currentAction = prevAction;
-        ag.logs.push('[09:41:23] Resumed task via Undo');
+      try {
+        const result = await callGeminiOnce(
+          `Role: ${role}. Task: ${title}. Analyze the active repo and diff context and return concise findings.`,
+          buildSystemContext()
+        );
+        ag.status = 'done';
+        ag.output = result;
+        ag.summary = result.slice(0, 140) + (result.length > 140 ? '…' : '');
+        showToast(`Agent "${title}" đã hoàn thành`);
+      } catch (err) {
+        ag.status = 'error';
+        ag.output = `Lỗi: ${err.message}`;
+        ag.summary = ag.output;
+      } finally {
         updateChrome();
-        renderMain(false);
-      });
+        if (state.activeTab === 'agents') renderMain(false);
+      }
     }
 
     function openAgentDetail(id) {
@@ -1443,121 +1150,25 @@
         <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)] truncate">${esc(ag.name)}</h2>
-            <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(ag.role)} · ${esc(ag.repo)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${esc(ag.role)} · ${formatDuration(ag.elapsedSec)}</div>
           </div>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
         </div>
-        <div class="p-4 space-y-3 overflow-y-auto">
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3 font-mono text-xs space-y-1.5 text-[var(--foreground)] wrap-anywhere">
-            ${ag.logs.map(l => `<div class="leading-relaxed">${esc(l)}</div>`).join('')}
-          </div>
-          <form onsubmit="sendAgentInstruction(event, '${ag.id}')" class="space-y-1.5">
-            <label for="agent-msg-input" class="block text-xs font-medium text-[var(--muted-foreground)]">Send instruction to agent</label>
-            <div class="flex gap-2">
-              <input id="agent-msg-input" type="text" placeholder="Follow-up instruction…" class="flex-1 min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-              <button type="submit" class="press-surface min-h-[44px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Send</button>
-            </div>
-          </form>
+        <div class="p-4 overflow-y-auto text-sm leading-relaxed text-[var(--foreground)] wrap-anywhere">
+          ${ag.output ? renderMarkdown(ag.output) : '<p class="text-xs text-[var(--muted-foreground)]">Agent đang xử lý…</p>'}
         </div>
       `);
-    }
-
-    function sendAgentInstruction(e, id) {
-      e.preventDefault();
-      const val = document.getElementById('agent-msg-input').value.trim();
-      if (!val) return;
-      const ag = state.agents.find(a => a.id === id);
-      if (ag) {
-        ag.logs.push(`[09:42:04] User: ${val}`);
-        ag.logs.push(`[09:42:05] Acknowledged — updating execution plan.`);
-        if (ag.status === 'done') {
-          ag.status = 'running';
-          ag.progress = 85;
-          ag.currentAction = `Processing: ${val}`;
-        }
-      }
-      updateChrome();
-      renderMain(false);
-      openAgentDetail(id);
-      showToast('Sent instruction to agent');
-    }
-
-    function openNewAgentSheet() {
-      openSheet(`
-        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-          <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Spawn Background Agent</h2>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
-        </div>
-        <form novalidate onsubmit="createBackgroundAgent(event)" class="p-4 space-y-3.5">
-          <div>
-            <label for="new-agent-title" class="block text-xs font-medium text-[var(--foreground)] mb-1">Task Goal <span class="text-[var(--error)]">*</span></label>
-            <input id="new-agent-title" type="text" aria-describedby="new-agent-err" oninput="clearFieldError('new-agent-title','new-agent-err')" placeholder="e.g. Add rate limiting to /checkout" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-            <p id="new-agent-err" role="alert" class="hidden text-xs text-[var(--error)] mt-1">Please enter a task goal before launching.</p>
-          </div>
-          <div>
-            <label for="new-agent-role" class="block text-xs font-medium text-[var(--foreground)] mb-1">Agent Role</label>
-            <select id="new-agent-role" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <option value="Autonomous Coder">Autonomous Coder (write + test)</option>
-              <option value="Research Subagent">Research Subagent (read-only)</option>
-              <option value="PR Reviewer">PR Reviewer (diff + security)</option>
-            </select>
-          </div>
-          <button type="submit" class="press-surface w-full min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Launch Agent</button>
-        </form>
-      `);
-    }
-
-    function clearFieldError(inputId, errId) {
-      const inp = document.getElementById(inputId);
-      const err = document.getElementById(errId);
-      if (inp) inp.removeAttribute('aria-invalid');
-      if (err) err.classList.add('hidden');
-    }
-
-    function createBackgroundAgent(e) {
-      e.preventDefault();
-      const inp = document.getElementById('new-agent-title');
-      const err = document.getElementById('new-agent-err');
-      const title = inp.value.trim();
-      if (!title) {
-        inp.setAttribute('aria-invalid', 'true');
-        err.classList.remove('hidden');
-        inp.focus();
-        return;
-      }
-      const role = document.getElementById('new-agent-role').value;
-      state.agents.unshift({
-        id: 'ag-' + Date.now(),
-        name: title,
-        role,
-        repo: getActiveWorkspace().repo,
-        status: 'running',
-        progress: 10,
-        elapsedSec: 1,
-        currentAction: 'Indexing workspace files…',
-        logs: [
-          `[09:42:10] Spawned ${role} in ${getActiveWorkspace().repo}`,
-          `[09:42:11] Goal: ${title}`,
-          '[09:42:14] Reading repository structure…'
-        ]
-      });
-      closeSheet();
-      updateChrome();
-      switchTab('agents');
-      showToast(`Launched "${title}"`);
     }
 
     function selectDiffFile(idx) { state.selectedDiffIndex = idx; renderMain(false); }
     function toggleChangesOnly() { state.diffChangesOnly = !state.diffChangesOnly; renderMain(false); }
-    function toggleFileReviewed(idx) {
-      state.diffs[idx].reviewed = !state.diffs[idx].reviewed;
-      updateChrome();
-      renderMain(false);
-      showToast(state.diffs[idx].reviewed ? 'Marked file as reviewed' : 'Marked as unreviewed');
-    }
-    function nextUnreviewedFile() {
-      state.selectedDiffIndex = (state.selectedDiffIndex + 1) % state.diffs.length;
-      renderMain(false);
+    function toggleFileReviewed(idx) { state.diffs[idx].reviewed = !state.diffs[idx].reviewed; updateChrome(); renderMain(false); }
+    function nextUnreviewedFile() { state.selectedDiffIndex = (state.selectedDiffIndex + 1) % state.diffs.length; renderMain(false); }
+
+    function askGeminiReviewFile(idx) {
+      const f = state.diffs[idx];
+      switchTab('chat');
+      sendQuickPrompt(`Review kỹ file \`${f.path}\` (+${f.added}/-${f.removed}) trong commit ${state.commitMeta?.sha || ''}: chỉ ra bug, rủi ro bảo mật hoặc điểm cần cải thiện.`);
     }
 
     function openDiffCommentSheet(idx, lineNo) {
@@ -1565,93 +1176,139 @@
       openSheet(`
         <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">${lineNo ? `Comment on Line ${esc(lineNo)}` : 'Request File Edit'}</h2>
+            <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Hỏi Gemini về dòng ${esc(lineNo)}</h2>
             <div class="font-mono text-xs text-[var(--muted-foreground)] truncate">${esc(file.path)}</div>
           </div>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
         </div>
-        <form novalidate onsubmit="submitDiffComment(event, ${idx}, '${esc(lineNo)}')" class="p-4 space-y-3">
-          <div>
-            <label for="diff-comment-input" class="block text-xs font-medium text-[var(--foreground)] mb-1">Instruction for Antigravity <span class="text-[var(--error)]">*</span></label>
-            <textarea id="diff-comment-input" rows="3" aria-describedby="diff-comment-err" oninput="clearFieldError('diff-comment-input','diff-comment-err')" placeholder="Tell Antigravity what to change here…" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
-            <p id="diff-comment-err" role="alert" class="hidden text-xs text-[var(--error)] mt-1">Please describe the change you want.</p>
-          </div>
-          <button type="submit" class="press-surface w-full min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Send to Agent</button>
+        <form onsubmit="submitDiffAsk(event, ${idx}, '${esc(lineNo)}')" class="p-4 space-y-3">
+          <textarea id="diff-ask-input" required rows="3" placeholder="Bạn muốn hỏi hoặc sửa gì ở dòng này?" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-base text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+          <button type="submit" class="press-surface w-full min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Gửi sang Gemini Chat</button>
         </form>
       `);
     }
 
-    function submitDiffComment(e, idx, lineNo) {
+    function submitDiffAsk(e, idx, lineNo) {
       e.preventDefault();
-      const inp = document.getElementById('diff-comment-input');
-      const err = document.getElementById('diff-comment-err');
-      const val = inp.value.trim();
-      if (!val) {
-        inp.setAttribute('aria-invalid', 'true');
-        err.classList.remove('hidden');
-        inp.focus();
-        return;
-      }
-      state.diffs[idx].comments.push({ line: lineNo, text: val });
-      state.messages.push({
-        id: 'm-' + Date.now(),
-        role: 'user',
-        time: '09:42',
-        text: `Edit request on ${state.diffs[idx].path}${lineNo ? `:L${lineNo}` : ''}: ${val}`
+      const val = document.getElementById('diff-ask-input').value.trim();
+      if (!val) return;
+      const f = state.diffs[idx];
+      closeSheet();
+      switchTab('chat');
+      sendQuickPrompt(`Về file \`${f.path}\` dòng ${lineNo}: ${val}`);
+    }
+
+    function setApprovalView(v) { state.approvalView = v; renderMain(false); }
+
+    function openCreateIssueSheet() {
+      openSheet(`
+        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Tạo GitHub Issue thật</h2>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
+        </div>
+        <form onsubmit="queueGitHubIssue(event)" class="p-4 space-y-3">
+          <div>
+            <label for="issue-title" class="block text-xs font-medium text-[var(--foreground)] mb-1">Tiêu đề Issue</label>
+            <input id="issue-title" required type="text" placeholder="VD: Fix responsive header on iPhone SE" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label for="issue-body" class="block text-xs font-medium text-[var(--foreground)] mb-1">Mô tả</label>
+            <textarea id="issue-body" rows="3" placeholder="Chi tiết issue…" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-base text-[var(--foreground)]"></textarea>
+          </div>
+          <button type="submit" class="press-surface w-full min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Đưa vào hàng chờ duyệt</button>
+        </form>
+      `);
+    }
+
+    function queueGitHubIssue(e) {
+      e.preventDefault();
+      const title = document.getElementById('issue-title').value.trim();
+      const body = document.getElementById('issue-body').value.trim();
+      if (!title) return;
+      state.approvals.unshift({
+        id: 'apr-' + Date.now(),
+        type: 'GitHub Issue',
+        repo: state.activeRepo,
+        title,
+        body,
+        status: 'pending',
+        time: nowTime(),
+        resultUrl: '',
+        error: ''
       });
       closeSheet();
-      renderMain(false);
-      showToast('Comment queued in Agent Chat');
+      updateChrome();
+      switchTab('approvals');
+      showToast('Đã thêm vào hàng chờ duyệt');
     }
 
-    function commitChanges() {
-      const hasPush = state.approvals.some(a => a.command.includes('git push') && a.status === 'pending');
-      if (hasPush) {
-        switchTab('approvals');
-        showToast('Approve the pending git push command');
-      } else {
-        state.approvals.unshift({
-          id: 'apr-' + Date.now(),
-          command: 'git commit -am "Harden webhook verification" && git push',
-          cwd: '/home/antigravity/' + getActiveWorkspace().repo,
-          agent: 'Diff Reviewer',
-          risk: 'Network · Remote Push',
-          riskLevel: 'warning',
-          reason: 'Commit reviewed files and push to origin.',
-          status: 'pending',
-          time: '09:42',
-          denyReason: '',
-          output: []
+    async function executeApproval(id) {
+      const apr = state.approvals.find(a => a.id === id);
+      if (!apr) return;
+      if (!state.githubToken) {
+        openSettingsSheet();
+        showToast('Cần GitHub Token để tạo Issue thật');
+        return;
+      }
+      apr.status = 'running';
+      apr.error = '';
+      renderMain(false);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${apr.repo}/issues`, {
+          method: 'POST',
+          headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: apr.title, body: apr.body })
         });
+        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+        const data = await res.json();
+        apr.status = 'approved';
+        apr.resultUrl = data.html_url;
+        showToast('Đã tạo Issue thật trên GitHub!');
+      } catch (err) {
+        apr.status = 'pending';
+        apr.error = err.message;
+        showToast('Lỗi GitHub API: ' + err.message);
+      } finally {
         updateChrome();
-        switchTab('approvals');
-        showToast('Commit & push added to Approvals');
+        renderMain(false);
       }
     }
 
+    function denyApproval(id) {
+      const apr = state.approvals.find(a => a.id === id);
+      if (apr) apr.status = 'denied';
+      updateChrome();
+      renderMain(false);
+      showToast('Đã hủy thao tác', () => {
+        if (apr) { apr.status = 'pending'; updateChrome(); renderMain(false); }
+      });
+    }
+
+    // =========================================================================
+    // WORKSPACE SWITCHER & API SETTINGS SHEET (BYOK — LOCAL ONLY)
+    // =========================================================================
     function openWorkspaceSheet() {
       openSheet(`
         <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
           <div>
-            <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Workspaces & GitHub</h2>
-            <div class="text-xs text-[var(--muted-foreground)]">Switch active repo and remote VM</div>
+            <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">GitHub Repositories</h2>
+            <div class="text-xs text-[var(--muted-foreground)]">${state.githubToken ? 'Đã đăng nhập bằng GitHub Token' : `Repo công khai của @${esc(state.githubUser)}`}</div>
           </div>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
+          <div class="flex items-center gap-1">
+            <button onclick="fetchGitHubRepos().then(openWorkspaceSheet)" aria-label="Refresh repos" class="press-surface min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.refresh}</button>
+            <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
+          </div>
         </div>
-        <div class="p-3.5 space-y-2.5 overflow-y-auto">
-          ${state.workspaces.map(ws => {
-            const active = ws.id === state.activeWorkspaceId;
+        <div class="p-3.5 space-y-2 overflow-y-auto">
+          ${state.repos.map(r => {
+            const active = r.full_name === state.activeRepo;
             return `
-              <button onclick="selectWorkspace('${ws.id}')" aria-pressed="${active}" class="press-surface w-full text-left p-3.5 rounded-2xl border ${active ? 'bg-primary-soft border-primary-soft' : 'bg-[var(--background)] border-[var(--border)] hover:bg-[var(--secondary)]'}">
+              <button onclick="selectRepo('${esc(r.full_name)}','${esc(r.default_branch)}')" class="press-surface w-full text-left p-3.5 rounded-2xl border ${active ? 'bg-primary-soft border-primary-soft' : 'bg-[var(--background)] border-[var(--border)]'}">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-semibold text-[var(--foreground)]">${esc(ws.repo)}</span>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full ${ws.status === 'Connected' ? 'bg-success-soft text-[var(--success)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}">${esc(ws.status)}</span>
+                  <span class="text-sm font-semibold text-[var(--foreground)] truncate">${esc(r.full_name)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0">${r.private ? 'Private' : 'Public'}</span>
                 </div>
-                <div class="flex items-center justify-between mt-1.5 text-xs text-[var(--muted-foreground)]">
-                  <span class="font-mono">${esc(ws.branch)}</span>
-                  <span class="tabular-nums">${ws.uncommitted} changes · ${esc(ws.lastSync)}</span>
-                </div>
-                <div class="text-xs text-[var(--muted-foreground)] mt-1">${esc(ws.vm)}</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] mt-1">${esc(r.default_branch)}${r.description ? ` · ${esc(r.description)}` : ''}</div>
               </button>
             `;
           }).join('')}
@@ -1659,29 +1316,102 @@
       `);
     }
 
-    function selectWorkspace(id) {
-      state.activeWorkspaceId = id;
-      const ws = getActiveWorkspace();
+    function selectRepo(fullName, branch) {
+      state.activeRepo = fullName;
+      state.activeBranch = branch;
       closeSheet();
       updateChrome();
-      renderMain(true);
-      showToast(`Switched to ${ws.repo}`);
+      fetchLatestCommitDiff(fullName);
+    }
+
+    function openSettingsSheet() {
+      openSheet(`
+        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <div>
+            <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Kết nối Google Gemini & GitHub</h2>
+            <div class="text-xs text-[var(--muted-foreground)]">Key chỉ lưu cục bộ trên iPhone của bạn</div>
+          </div>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
+        </div>
+        <form onsubmit="saveApiSettings(event)" class="p-4 space-y-3.5 overflow-y-auto">
+          <div>
+            <label for="cfg-gemini-key" class="block text-xs font-semibold text-[var(--foreground)] mb-1">Google Gemini API Key</label>
+            <input id="cfg-gemini-key" type="password" autocomplete="off" value="${esc(state.geminiKey)}" placeholder="AIzaSy…" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] font-mono" />
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[var(--primary)] underline">aistudio.google.com/apikey</a></p>
+          </div>
+
+          <div>
+            <label for="cfg-gemini-model" class="block text-xs font-semibold text-[var(--foreground)] mb-1">Gemini Model</label>
+            <select id="cfg-gemini-model" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)]">
+              <option value="gemini-2.5-flash" ${state.geminiModel === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Nhanh, miễn phí tốt)</option>
+              <option value="gemini-2.5-pro" ${state.geminiModel === 'gemini-2.5-pro' ? 'selected' : ''}>gemini-2.5-pro (Suy luận code sâu)</option>
+            </select>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--border)]">
+            <label for="cfg-gh-user" class="block text-xs font-semibold text-[var(--foreground)] mb-1">GitHub Username (đọc repo công khai)</label>
+            <input id="cfg-gh-user" type="text" value="${esc(state.githubUser)}" placeholder="Shizu2005" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)]" />
+          </div>
+
+          <div>
+            <label for="cfg-gh-token" class="block text-xs font-semibold text-[var(--foreground)] mb-1">GitHub Token (tùy chọn — cho repo Private & tạo Issue)</label>
+            <input id="cfg-gh-token" type="password" autocomplete="off" value="${esc(state.githubToken)}" placeholder="ghp_… hoặc github_pat_…" class="w-full min-h-[44px] bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-base text-[var(--foreground)] font-mono" />
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Tạo tại <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" class="text-[var(--primary)] underline">github.com/settings/tokens</a></p>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="press-surface flex-1 min-h-[46px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Lưu & Kết nối</button>
+            <button type="button" onclick="clearApiSettings()" class="press-surface min-h-[46px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--error)]">Xóa key</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveApiSettings(e) {
+      e.preventDefault();
+      state.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
+      state.geminiModel = document.getElementById('cfg-gemini-model').value;
+      state.githubUser = document.getElementById('cfg-gh-user').value.trim() || 'Shizu2005';
+      state.githubToken = document.getElementById('cfg-gh-token').value.trim();
+
+      localStorage.setItem(STORAGE.GEMINI_KEY, state.geminiKey);
+      localStorage.setItem(STORAGE.GEMINI_MODEL, state.geminiModel);
+      localStorage.setItem(STORAGE.GH_USER, state.githubUser);
+      localStorage.setItem(STORAGE.GH_TOKEN, state.githubToken);
+
+      closeSheet();
+      initWelcome();
+      updateChrome();
+      renderMain(false);
+      fetchGitHubRepos(false).then(() => fetchLatestCommitDiff(state.activeRepo, true));
+      showToast(state.geminiKey ? `Đã kích hoạt ${state.geminiModel}!` : 'Đã lưu cài đặt (Demo Mode)');
+    }
+
+    function clearApiSettings() {
+      state.geminiKey = '';
+      state.githubToken = '';
+      localStorage.removeItem(STORAGE.GEMINI_KEY);
+      localStorage.removeItem(STORAGE.GH_TOKEN);
+      closeSheet();
+      initWelcome();
+      updateChrome();
+      renderMain(false);
+      showToast('Đã xóa API key khỏi thiết bị');
     }
 
     function openCommandPalette() {
       openSheet(`
         <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
           <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Quick Actions</h2>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
+          <button onclick="closeSheet()" aria-label="Đóng" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)]">${ICONS.close}</button>
         </div>
         <div class="p-3.5 space-y-2 overflow-y-auto">
           ${[
-            { label: 'Toggle Light / Dark theme', sub: 'Switch appearance for outdoor or night use', fn: 'toggleTheme(); closeSheet()' },
-            { label: 'Spawn new background agent', sub: 'Launch a coder, researcher, or reviewer', fn: 'openNewAgentSheet()' },
-            { label: 'Switch GitHub repository', sub: 'Change active repo & VM context', fn: 'openWorkspaceSheet()' },
-            { label: 'Approve all safe commands', sub: 'Run queued local test/check commands', fn: 'closeSheet(); switchTab("approvals"); approveAllSafe()' },
-            { label: 'Jump to Code Diff Review', sub: 'Inspect modified files & comment on lines', fn: 'closeSheet(); switchTab("diff")' },
-            { label: 'Open UI Usage Guide', sub: 'Hướng dẫn sử dụng chi tiết từng màn hình', fn: 'openGuideSheet()' }
+            { label: 'Cài đặt Gemini API & GitHub Token', sub: 'Bật AI thật của Google và kết nối repo riêng tư', fn: 'openSettingsSheet()' },
+            { label: 'Chuyển Light / Dark Mode', sub: 'Đổi giao diện Sáng hoặc Tối', fn: 'toggleTheme(); closeSheet()' },
+            { label: 'Chọn GitHub Repository', sub: 'Tải danh sách repo và commit diff thật', fn: 'openWorkspaceSheet()' },
+            { label: 'Chạy Gemini Agent song song', sub: 'Audit bảo mật, review code hoặc viết test', fn: 'openNewAgentSheet()' },
+            { label: 'Tạo GitHub Issue thật', sub: 'Đưa vào hàng chờ duyệt rồi đăng lên GitHub', fn: 'openCreateIssueSheet()' }
           ].map(item => `
             <button onclick="${item.fn}" class="press-surface w-full min-h-[48px] text-left px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">
               <div class="text-sm font-medium text-[var(--foreground)]">${item.label}</div>
@@ -1692,40 +1422,24 @@
       `);
     }
 
-    function openGuideSheet() {
-      openSheet(`
-        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-          <h2 id="sheet-title" class="text-sm font-semibold text-[var(--foreground)]">Hướng dẫn sử dụng UI</h2>
-          <button onclick="closeSheet()" aria-label="Close dialog" class="press-surface min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">${ICONS.close}</button>
-        </div>
-        <div class="p-4 space-y-3 overflow-y-auto text-xs leading-relaxed text-[var(--muted-foreground)]">
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
-            <div class="font-semibold text-[var(--foreground)] mb-1">1. Thanh trên cùng — Repo, Duyệt lệnh & Tìm nhanh</div>
-            Chạm <span class="font-mono text-[var(--foreground)]">acme/checkout-api</span> để đổi repo GitHub/VM. Chạm huy hiệu vàng để mở lệnh chờ duyệt, hoặc biểu tượng kính lúp (<span class="font-mono">⌘K</span>) để mở Quick Actions.
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
-            <div class="font-semibold text-[var(--foreground)] mb-1">2. Chat — Streaming & Duyệt lệnh trực tiếp</div>
-            Gõ tiếng Việt thoải mái (đã chống lỗi Enter của bộ gõ Telex/VNI) hoặc bấm chip gợi ý. Có thể thu gọn/mở rộng bước tool, dừng stream giữa chừng, hoặc duyệt lệnh ngay trong tin nhắn.
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
-            <div class="font-semibold text-[var(--foreground)] mb-1">3. Agents — Theo dõi & Điều khiển tác vụ nền</div>
-            Xem tiến độ và bộ đếm thời gian trực tiếp. Bấm <span class="font-semibold text-[var(--foreground)]">Inspect Logs</span> để đọc log và gửi thêm chỉ dẫn; bấm <span class="font-semibold text-[var(--foreground)]">Stop</span> có hỗ trợ <span class="font-semibold text-[var(--foreground)]">Undo</span> trong 4.5 giây.
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
-            <div class="font-semibold text-[var(--foreground)] mb-1">4. Diff — Chạm từng dòng để bình luận</div>
-            Chuyển file bằng thanh tiến độ hoặc tên file, lọc <span class="font-mono">Changed / All</span>, và chạm bất kỳ dòng code nào để gắn bình luận đúng số dòng gửi về Chat.
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
-            <div class="font-semibold text-[var(--foreground)] mb-1">5. Approvals — Duyệt hàng loạt & Từ chối kèm lý do</div>
-            Dùng <span class="font-semibold text-[var(--foreground)]">Approve all safe</span> cho lệnh test cục bộ, hoặc <span class="font-semibold text-[var(--foreground)]">Deny</span> kèm lý do nhanh (có nút Undo nếu bấm nhầm).
-          </div>
-        </div>
-      `);
+    // =========================================================================
+    // THEME, DIALOG FOCUS TRAP & INIT
+    // =========================================================================
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem(STORAGE.THEME, next);
+      showToast(next === 'dark' ? 'Đã bật Dark Mode' : 'Đã bật Light Mode');
     }
 
-    // =========================================================================
-    // DIALOG FOCUS TRAP & RESTORATION (WAI-ARIA APG)
-    // =========================================================================
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE.THEME);
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    })();
+
     function openSheet(innerHtml) {
       if (document.getElementById('sheet-backdrop').classList.contains('hidden')) {
         state.lastFocusedBeforeSheet = document.activeElement;
@@ -1734,8 +1448,8 @@
       panel.innerHTML = innerHtml;
       document.getElementById('sheet-backdrop').classList.remove('hidden');
       requestAnimationFrame(() => {
-        const focusable = panel.querySelector('input, textarea, select, button');
-        if (focusable) focusable.focus();
+        const first = panel.querySelector('input, textarea, select, button');
+        if (first) first.focus();
       });
     }
 
@@ -1751,54 +1465,16 @@
 
     document.addEventListener('keydown', (e) => {
       const backdrop = document.getElementById('sheet-backdrop');
-      const sheetOpen = !backdrop.classList.contains('hidden');
-
-      if (e.key === 'Escape' && sheetOpen) {
-        e.preventDefault();
-        closeSheet();
-        return;
-      }
-      if (e.key === 'Tab' && sheetOpen) {
-        const panel = document.getElementById('sheet-panel');
-        const nodes = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        if (nodes.length) {
-          const first = nodes[0];
-          const last = nodes[nodes.length - 1];
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-        return;
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        openCommandPalette();
-      }
+      const open = !backdrop.classList.contains('hidden');
+      if (e.key === 'Escape' && open) { e.preventDefault(); closeSheet(); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); }
     });
 
-    function toggleTheme() {
-      const root = document.documentElement;
-      const isDark = root.getAttribute("data-theme") === "dark" ||
-        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const next = isDark ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      localStorage.setItem("ag-theme", next);
-      showToast(next === "dark" ? "Switched to Dark Mode" : "Switched to Light Mode");
-    }
-    (function restoreTheme() {
-      const saved = localStorage.getItem("ag-theme");
-      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
-    })();
-
-    // Init
+    // Boot
+    initWelcome();
     updateChrome();
     renderMain(false);
-    const mainInit = document.getElementById('main-content');
-    mainInit.scrollTop = mainInit.scrollHeight;
+    fetchGitHubRepos(true).then(() => fetchLatestCommitDiff(state.activeRepo, true));
   </script>
 </body>
 </html>
