@@ -1,0 +1,23 @@
+{
+  "name": "Antigravity Mobile",
+  "short_name": "Antigravity",
+  "description": "Mobile AI coding agent cockpit — chat, background agents, code diff review, and command approvals.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
